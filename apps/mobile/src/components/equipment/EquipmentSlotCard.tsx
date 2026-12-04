@@ -1,9 +1,9 @@
+/* eslint-disable react-hooks/immutability */
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
 import { type EquipmentSlotKey, type InventoryItem } from '@/types/inventory.types';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-// import { Plus } from 'lucide-react-native'; // Native SVG crash
 
 interface EquipmentSlotCardProps {
   slotKey: EquipmentSlotKey;
@@ -65,7 +65,7 @@ export function EquipmentSlotCard({ slotKey, item, onPress }: EquipmentSlotCardP
           </View>
         ) : (
           <View style={styles.emptyContainer}>
-            <Text style={{ fontSize: 24, color: colors.text.muted }}>➕</Text>
+            <Text style={styles.plusIcon}>➕</Text>
             <Text style={styles.emptyText}>{slotKey}</Text>
           </View>
         )}
@@ -99,6 +99,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
     fontSize: 10,
     textTransform: 'uppercase',
+  },
+  plusIcon: {
+    fontSize: 20,
+    color: colors.text.muted,
   },
   itemContainer: {
     flex: 1,

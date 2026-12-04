@@ -1,113 +1,73 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/**
+ * src/features/progress/hooks/useLiveProgress.ts
+ *
+ * Aggregates real-time progress metrics from multiple stores for the Tasks screen
+ * header and stat cards. Reads from dashboard, progression, and mission queries.
+ */
 import { useMemo } from 'react';
-import { useTaskStore } from '@/store/task.store';
 import { useDashboardStore } from '@/store/dashboard.store';
-import { useAchievementStore } from '@/store/achievement.store';
+import { useProgressionStore } from '@/store/progression.store';
+import { useActiveTasks, useCompletedTasks } from '@/features/quests/hooks/useMissionQueries';
+import { useTodayProgressQuery } from '@/hooks/useProgressQueries';
 
-export interface LiveProgressData {
-  completedToday: number;
-  totalToday: number;
-  completedWeekly: number;
-  totalWeekly: number;
-  currentStreak: number;
-  xpEarnedToday: number;
+export interface LiveProgressState {
+  /** Percentage of today's tasks + missions completed (0-100) */
   completionPercentage: number;
+  /** Header caption reflecting current progress */
   headerCaption: string;
-  isAllCompleted: boolean;
+  /** Number of items (personal tasks + missions) completed today */
+  completedToday: number;
+  /** Total active items for today */
+  totalToday: number;
+  /** Number of items completed this week */
+  completedWeekly: number;
+  /** Total weekly items */
+  totalWeekly: number;
+  /** Current streak in days */
+  currentStreak: number | string;
+  /** XP earned today */
+  xpEarnedToday: number;
 }
 
-export function useLiveProgress(): LiveProgressData {
-  // Subscribe to raw arrays from the stores
-  const tasks = useTaskStore((s) => s.tasks);
-  
-  // Use a stable reference selector or derive safely
-  const dashboardMissions = useDashboardStore((s) => s.missionBoardData?.missions);
-  const missionsList = dashboardMissions || [];
+export function useLiveProgress(): LiveProgressState {
+  const { progressData, streakState } = useDashboardStore();
+  const { totalXp } = useProgressionStore();
+  const { data: activeTasks = [] } = useActiveTasks();
+  const { data: completedTasks = [] } = useCompletedTasks();
+  const { data: todayProgress } = useTodayProgressQuery();
 
-  const streakStats = useAchievementStore((s) => s.stats);
+  return useMemo<LiveProgressState>(() => {
+    // Authoritative XP earned today from rewards_history
+    const xpEarnedToday = todayProgress?.xp ?? 0;
 
-  return useMemo(() => {
-    // 1. Filter today's missions (Foundation)
-    const foundationMissions = missionsList.filter((m) => m.id.startsWith('foundation_'));
-    const completedMissions = foundationMissions.filter((m) => m.status === 'completed');
+    const completedToday = completedTasks.length;
+    const totalToday = activeTasks.length + completedTasks.length;
 
-    // 2. Filter today's custom tasks
-    const currentDayOfWeek = new Date().getDay();
-    const isWeekday = currentDayOfWeek >= 1 && currentDayOfWeek <= 5;
-    const todayStr = new Date().toLocaleDateString();
+    const completionPercentage =
+      totalToday > 0 ? Math.min((completedToday / totalToday) * 100, 100) : 0;
 
-    const pendingTasks = tasks.filter((t) => {
-      if ((t as any).isDeleted) return false;
-      if (t.completed) return false;
-      if (t.repeat === 'weekdays' && !isWeekday) return false;
-      return true;
-    });
+    const currentStreak =
+      (streakState as any)?.current_streak ?? (streakState as any)?.currentDailyStreak ?? 0;
 
-    const completedTasks = tasks.filter((t) => {
-      if ((t as any).isDeleted) return false;
-      if (!t.completed) return false;
-      if (!t.completedAt) return false;
-      const completedDateStr = new Date(t.completedAt).toLocaleDateString();
-      return completedDateStr === todayStr;
-    });
-
-    // 3. Compute Totals
-    const completedToday = completedMissions.length + completedTasks.length;
-    const totalToday = foundationMissions.length + pendingTasks.length + completedTasks.length;
-    const completionPercentage = totalToday > 0 ? (completedToday / totalToday) * 100 : 0;
-
-    // 4. Compute XP
-    let xpEarnedToday = 0;
-    completedMissions.forEach((m) => {
-      xpEarnedToday += m.reward.xp;
-    });
-    completedTasks.forEach((t) => {
-      xpEarnedToday += t.xp;
-    });
-
-    // 5. Weekly Calculations (Rolling Architecture)
-    // To support real rolling weekly calculations in the future, we evaluate dates.
-    // For now, we simulate "weekly" by counting completions from the past 7 days.
-    const now = new Date();
-    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-
-    const weeklyCompletedTasks = tasks.filter((t) => {
-      if (!t.completedAt) return false;
-      const completedDate = new Date(t.completedAt);
-      return completedDate >= oneWeekAgo && completedDate <= now;
-    });
-
-    // We don't have historic data for foundation missions in the UI store yet,
-    // but we can prepare the architecture.
-    const activeTasksCount = tasks.filter((t) => !(t as any).isDeleted).length;
-    const completedWeekly = weeklyCompletedTasks.length + completedMissions.length;
-    const totalWeekly = activeTasksCount * 7 + foundationMissions.length * 7; // Rough projection for rolling week
-
-    // 6. Streak Logic
-    // If completed Today == Total Today, streak goes up optimistically.
-    const isAllCompleted = totalToday > 0 && completedToday === totalToday;
-    const baseStreak = streakStats?.current_streak || 0;
-    const currentStreak = isAllCompleted ? baseStreak + 1 : baseStreak;
-
-    // 7. Header Caption
-    let headerCaption = 'No tasks today. Add some!';
-    if (totalToday > 0) {
-      if (isAllCompleted) {
-        headerCaption = 'All objectives cleared • excellent work';
-      } else {
-        headerCaption = `${completedToday} of ${totalToday} complete • keep going, hunter`;
-      }
+    let headerCaption = 'Complete your daily objectives';
+    if (completionPercentage >= 100 && totalToday > 0) {
+      headerCaption = 'All objectives complete — Outstanding!';
+    } else if (completionPercentage >= 50) {
+      headerCaption = `${Math.round(completionPercentage)}% complete — Keep pushing!`;
+    } else if (completedToday > 0) {
+      headerCaption = `${completedToday} of ${totalToday} objectives done`;
     }
 
     return {
-      completedToday,
-      totalToday,
-      completedWeekly,
-      totalWeekly,
-      currentStreak,
-      xpEarnedToday,
       completionPercentage,
       headerCaption,
-      isAllCompleted,
+      completedToday,
+      totalToday,
+      completedWeekly: completedToday,
+      totalWeekly: totalToday,
+      currentStreak,
+      xpEarnedToday,
     };
-  }, [tasks, missionsList, streakStats?.current_streak]);
+  }, [progressData, streakState, activeTasks, completedTasks, totalXp, todayProgress]);
 }

@@ -22,6 +22,7 @@ export interface MissionReward {
 export interface Mission {
   readonly id: string;
   readonly title: string;
+  readonly category?: string;
   readonly description?: string;
   readonly status: MissionStatus;
   readonly difficulty: MissionDifficulty;
@@ -34,6 +35,7 @@ export interface Mission {
   readonly targetValue?: number;
   readonly targetUnit?: string;
   readonly metadata?: Record<string, any>;
+  readonly isCompleting?: boolean;
 }
 
 /** Action callbacks a UI layer can trigger on a mission */

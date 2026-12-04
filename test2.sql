@@ -1,0 +1,1 @@
+﻿SELECT metadata FROM public.user_missions WHERE mission_type = 'system' AND date(created_at) = current_date LIMIT 1;

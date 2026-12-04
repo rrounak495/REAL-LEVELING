@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { View, StyleSheet } from 'react-native';
+import { useTheme } from '@theme';
 import { SystemHeader } from './SystemHeader';
 import { SystemMessage } from './SystemMessage';
 import type { SystemMessageData } from '@/types/system.types';
@@ -10,14 +11,22 @@ export interface SystemMessageCardProps {
 }
 
 export const SystemMessageCard = memo(function SystemMessageCard({ data }: SystemMessageCardProps) {
+  const { isLight } = useTheme();
   // Graceful fallback for empty states or loading
-  const messageText = data?.text || 'Observing hunter status...';
+  const messageText = data?.text || 'Observing leveler status...';
 
   return (
     <View
       accessibilityLabel={`System Message: ${messageText}`}
       accessibilityRole="summary"
-      style={styles.card}
+      style={[
+        styles.card,
+        isLight && {
+          backgroundColor: '#FFFFFF',
+          borderColor: '#E2E6EF',
+          borderLeftColor: '#3B5BF6',
+        },
+      ]}
     >
       <SystemHeader badge={data?.badge} />
       <SystemMessage text={messageText} />

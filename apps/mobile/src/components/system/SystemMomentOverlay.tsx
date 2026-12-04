@@ -24,7 +24,7 @@ export function SystemMomentOverlay() {
       case 'level_up':
         return {
           title: 'LEVEL UP',
-          subtitle: `Hunter Level ${payload.level}`,
+          subtitle: `Leveler Level ${payload.level}`,
           image: null,
         };
       case 'rank_up':

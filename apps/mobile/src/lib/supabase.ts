@@ -17,7 +17,7 @@
  * The session persists across app restarts — users stay logged in.
  */
 import { createClient } from '@supabase/supabase-js';
-import { mmkvSupabaseStorage } from './storage';
+import { secureSupabaseStorage } from './storage';
 import { validateEnv } from './env';
 import type { Database } from '../types/database.types';
 
@@ -25,8 +25,8 @@ const { SUPABASE_URL, SUPABASE_ANON_KEY } = validateEnv();
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
-    // MMKV-backed storage — synchronous, 30x faster than AsyncStorage
-    storage: mmkvSupabaseStorage,
+    // Encrypted hardware-backed storage via expo-secure-store
+    storage: secureSupabaseStorage,
     // Auto-refresh JWT tokens before they expire
     autoRefreshToken: true,
     // Keep session alive across app restarts
@@ -46,6 +46,16 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, 
  * Returns null if not authenticated. Never throws.
  */
 export async function getCurrentUserId(): Promise<string | null> {
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (session?.user?.id) {
+      return session.user.id;
+    }
+  } catch {
+    // Fall back to getUser if local session lookup fails
+  }
   const {
     data: { user },
   } = await supabase.auth.getUser();

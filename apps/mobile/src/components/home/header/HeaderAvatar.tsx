@@ -3,36 +3,50 @@ import { View, Pressable, Image } from 'react-native';
 
 interface HeaderAvatarProps {
   imageUri?: string | null | undefined;
+  imageSource?: any;
   onPress?: (() => void) | undefined;
 }
 
-export const HeaderAvatar = memo(function HeaderAvatar({ imageUri, onPress }: HeaderAvatarProps) {
+export const HeaderAvatar = memo(function HeaderAvatar({
+  imageUri,
+  imageSource,
+  onPress,
+}: HeaderAvatarProps) {
+  const source = imageUri ? { uri: imageUri } : imageSource;
+
   return (
     <Pressable
       accessibilityLabel="View profile"
       accessibilityRole="button"
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      style={{ width: 36, height: 36, borderRadius: 18, overflow: 'hidden' }}
+      style={{
+        width: 38,
+        height: 38,
+        borderRadius: 19,
+        borderWidth: 1.5,
+        borderColor: '#9333EA',
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#141428',
+      }}
       onPress={onPress}
     >
-      {imageUri ? (
-        // accessibilityLabel removed from Image — the parent Pressable
-        // already describes this element to screen readers.
+      {source ? (
         <Image
           accessibilityElementsHidden
           importantForAccessibility="no"
-          source={{ uri: imageUri }}
-          style={{ width: 36, height: 36 }}
+          resizeMode="cover"
+          source={source}
+          style={{ width: '100%', height: '100%', borderRadius: 19 }}
         />
       ) : (
         <View
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            backgroundColor: '#141428', // bg-elevated
-            borderWidth: 1.5,
-            borderColor: 'rgba(139, 60, 247, 0.45)',
+            width: '100%',
+            height: '100%',
+            borderRadius: 19,
+            backgroundColor: '#141428',
           }}
         />
       )}

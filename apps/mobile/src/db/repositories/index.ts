@@ -23,6 +23,9 @@ import { StorageRepository } from './supabase/StorageRepository';
 import { BossRepository } from './supabase/BossRepository';
 import { SystemRepository } from './supabase/SystemRepository';
 import { JourneyRepository } from './supabase/JourneyRepository';
+import { ActivityRepository } from './supabase/ActivityRepository';
+
+import { SettingsRepository } from './supabase/SettingsRepository';
 
 // Initialize repositories with the singleton Supabase client
 export const repositories = {
@@ -33,11 +36,13 @@ export const repositories = {
   progression: new ProgressionRepository(supabase),
   missions: new MissionRepository(supabase),
   stats: new StatsRepository(supabase),
+  activity: new ActivityRepository(supabase),
   rewardsHistory: new RewardsHistoryRepository(supabase),
   achievements: new AchievementRepository(supabase),
   avatarEvolution: new AvatarEvolutionRepository(supabase),
   avatarUnlock: new AvatarUnlockRepository(supabase),
   inventory: new InventoryRepository(supabase),
+  settings: new SettingsRepository(supabase),
   social: new SocialRepository(),
   feed: new FeedRepository(),
   storage: new StorageRepository(),

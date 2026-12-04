@@ -6,3 +6,4 @@ export * from './models/StreakEntity';
 export * from './models/MomentumEntity';
 export * from './repositories/IStreakRepository';
 export * from './services/IStreakServices';
+export * from './services/StreakCalculationEngine';

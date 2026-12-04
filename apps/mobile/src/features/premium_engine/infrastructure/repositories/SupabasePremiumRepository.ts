@@ -39,14 +39,17 @@ export class SupabasePremiumRepository implements IPremiumRepository {
     }
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async saveSubscription(subscription: SubscriptionEntity): Promise<void> {
     // To be implemented correctly with billing Webhooks table
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async getPurchaseHistory(userId: string): Promise<PurchaseHistoryItem[]> {
     return [];
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async getFeatureDefinition(key: PremiumFeatureKey): Promise<PremiumFeature | null> {
     return null;
   }

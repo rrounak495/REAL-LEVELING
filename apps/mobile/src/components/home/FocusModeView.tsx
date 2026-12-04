@@ -1,7 +1,7 @@
 import React, { memo, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, BackHandler } from 'react-native';
 import { type Mission as UIMission } from '@/types/mission.types';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface FocusModeViewProps {
   mission: UIMission;

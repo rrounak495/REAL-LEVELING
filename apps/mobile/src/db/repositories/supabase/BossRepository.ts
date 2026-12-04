@@ -124,12 +124,4 @@ export class BossRepository {
       data: { damage_applied: data.damage_applied, new_hp: data.new_hp },
     };
   }
-
-  // Developer tool ONLY
-  async spawnTestBoss(boss: Partial<BossRow>): Promise<Result<BossRow>> {
-    const { data, error } = await (supabase as any).from('bosses').insert(boss).select().single();
-
-    if (error) return { success: false, error };
-    return { success: true, data };
-  }
 }

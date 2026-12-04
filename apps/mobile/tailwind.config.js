@@ -10,6 +10,9 @@ module.exports = {
   // ─── NativeWind Preset ───────────────────────────────────────────────
   presets: [require('nativewind/preset')],
 
+  // Enable dark mode class switching via NativeWind
+  darkMode: 'class',
+
   theme: {
     // ─── Override core scales with our Design System ──────────────────
     // We replace the default palettes that conflict with our brand.

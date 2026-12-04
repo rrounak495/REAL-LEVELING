@@ -1,13 +1,20 @@
 import React, { memo } from 'react';
 import { Text, StyleSheet } from 'react-native';
+import { useTheme } from '@theme';
 
 interface SystemMessageProps {
   text: string;
 }
 
 export const SystemMessage = memo(function SystemMessage({ text }: SystemMessageProps) {
+  const { isLight } = useTheme();
   return (
-    <Text accessibilityRole="text" ellipsizeMode="tail" numberOfLines={3} style={styles.message}>
+    <Text
+      accessibilityRole="text"
+      ellipsizeMode="tail"
+      numberOfLines={3}
+      style={[styles.message, isLight && { color: '#172033' }]}
+    >
       {text}
     </Text>
   );

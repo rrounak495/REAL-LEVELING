@@ -1,544 +1,711 @@
-/**
- * app/(app)/(tabs)/ranks.tsx — Hunter Rankings / Leaderboard
- * Sprint 5.4: Leaderboard with extended tabs, search, and premium podium.
- */
-import { useEffect, useState } from 'react';
-import { StyleSheet, View, Text, ScrollView, Pressable, TextInput } from 'react-native';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  ScrollView,
+  FlatList,
+  Pressable,
+  TextInput,
+  RefreshControl,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { useProgressionStore } from '@/store/progression.store';
-import { useSocialStore } from '@/store/social.store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Path } from 'react-native-svg';
+import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
+import { useTheme } from '@/theme';
+
 import { useBottomTabBarPadding } from '@/components/navigation/FloatingTabBar';
-import { colors, fontFamily, radius, spacing } from '@theme';
+import { useAuthStore } from '@/store/auth.store';
+import { useProfileIdentityStore } from '@/store/profileIdentity.store';
+import { useProgressionStore } from '@/store/progression.store';
+import { useProfileQueries } from '@/hooks/useProfileQueries';
+import { resolveDisplayUsername } from '@/features/profile/utils/profileIdentity';
+import { useDebounce } from '@/hooks/useDebounce';
+import { CurrencyBalanceBar } from '@/features/progression/components/CurrencyBalanceBar';
+import { interstitialAdManager } from '@/services/ads/InterstitialAdManager';
+import {
+  LeaderboardPodium,
+  LeaderboardRow,
+  CurrentUserRankCard,
+  FriendsTabSection,
+  LeaderboardUserActionModal,
+  useGlobalLeaderboard,
+  useFriendsLeaderboard,
+  useUserLeaderboardRank,
+} from '@/features/leaderboard';
+import type { LeaderboardUser } from '@/db/repositories/supabase/ProgressionRepository';
 
-interface LeaderboardEntry {
-  id?: string;
-  rank: number;
-  username: string;
-  level: number;
-  hunterRank: string;
-  xp: number;
-  avatar: string;
-}
+type TabType = 'global' | 'friends';
 
-const MOCK_LEADERBOARD: LeaderboardEntry[] = [
-  {
-    rank: 1,
-    username: 'ShadowMonarch',
-    level: 95,
-    hunterRank: 'SSS Rank',
-    xp: 285000,
-    avatar: '👑',
-  },
-  { rank: 2, username: 'IronWill', level: 88, hunterRank: 'SS Rank', xp: 245000, avatar: '⚔️' },
-  { rank: 3, username: 'BeastSlayer', level: 82, hunterRank: 'S Rank', xp: 220000, avatar: '🐉' },
-  { rank: 4, username: 'PhantomHunter', level: 76, hunterRank: 'S Rank', xp: 198000, avatar: '👻' },
-  { rank: 5, username: 'NightBlade', level: 68, hunterRank: 'A Rank', xp: 175000, avatar: '🗡️' },
-  { rank: 6, username: 'GateKeeper', level: 55, hunterRank: 'A Rank', xp: 142000, avatar: '🚪' },
-  { rank: 7, username: 'DragonPulse', level: 48, hunterRank: 'B Rank', xp: 118000, avatar: '🔥' },
-  { rank: 8, username: 'StormBreaker', level: 42, hunterRank: 'B Rank', xp: 95000, avatar: '⚡' },
-  { rank: 9, username: 'FrostBite', level: 35, hunterRank: 'C Rank', xp: 72000, avatar: '❄️' },
-  { rank: 10, username: 'ThunderFist', level: 28, hunterRank: 'C Rank', xp: 55000, avatar: '👊' },
-];
-
-const TABS = [
-  'Global',
-  'Country',
-  'State',
-  'City',
-  'Friends',
-  'Weekly',
-  'Monthly',
-  'All-Time',
-  'Guild (Soon)',
-];
-
-function PodiumCard({ entry, position }: { entry: LeaderboardEntry; position: 1 | 2 | 3 }) {
-  const medalColors = {
-    1: '#FFD700',
-    2: '#C0C0C0',
-    3: '#CD7F32',
-  };
-  const medalColor = medalColors[position];
-  const isFirst = position === 1;
-
+function RuneGlyph() {
   return (
-    <Animated.View
-      entering={FadeInUp.delay(position * 100)
-        .springify()
-        .damping(12)}
-      style={[styles.podiumWrapper, isFirst && styles.podiumWrapperFirst]}
-    >
-      <View
-        style={[styles.podiumCard, isFirst && styles.podiumCardFirst, { shadowColor: medalColor }]}
-      >
-        {isFirst && <Text style={styles.podiumCrown}>👑</Text>}
-        <View style={[styles.podiumAvatar, { borderColor: medalColor, shadowColor: medalColor }]}>
-          <Text style={styles.podiumAvatarText}>{entry.avatar}</Text>
-        </View>
-        <Text style={[styles.podiumRankNum, { color: medalColor }]}>#{entry.rank}</Text>
-        <Text numberOfLines={1} style={styles.podiumName}>
-          {entry.username}
-        </Text>
-        <Text style={styles.podiumLevel}>Lv.{entry.level}</Text>
-        <View
-          style={[
-            styles.podiumRankPill,
-            { borderColor: medalColor + '60', backgroundColor: medalColor + '10' },
-          ]}
-        >
-          <Text style={[styles.podiumRankText, { color: medalColor }]}>{entry.hunterRank}</Text>
-        </View>
-      </View>
-    </Animated.View>
+    <Svg height={14} viewBox="0 0 12 16" width={11}>
+      <Path
+        d="M 6 1 L 6 15 M 6 3 L 11 7 M 6 7 L 11 11 M 6 3 L 1 7 M 6 7 L 1 11"
+        fill="none"
+        stroke="#C084FC"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </Svg>
   );
 }
 
-function LeaderboardRow({ entry, index }: { entry: LeaderboardEntry; index: number }) {
+function SettingsGearIcon({ size = 20, color = '#C084FC' }: { size?: number; color?: string }) {
   return (
-    <Animated.View entering={FadeInDown.delay(300 + index * 40).duration(300)}>
-      <GlassCard padding={14} style={styles.rowCard}>
-        <View style={styles.row}>
-          <Text style={styles.rowRank}>#{entry.rank}</Text>
-          <View style={styles.rowAvatarCircle}>
-            <Text style={styles.rowAvatarText}>{entry.avatar}</Text>
-          </View>
-          <View style={styles.rowInfo}>
-            <Text style={styles.rowName}>{entry.username}</Text>
-            <Text style={styles.rowHunterRank}>{entry.hunterRank}</Text>
-          </View>
-          <View style={styles.rowRight}>
-            <Text style={styles.rowLevel}>Lv.{entry.level}</Text>
-            <Text style={styles.rowXp}>{(entry.xp / 1000).toFixed(0)}k XP</Text>
-          </View>
-        </View>
-      </GlassCard>
-    </Animated.View>
+    <Svg height={size} viewBox="0 0 24 24" width={size}>
+      <Path
+        d="M 12 15 A 3 3 0 1 0 12 9 A 3 3 0 1 0 12 15 Z"
+        fill="none"
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+      />
+      <Path
+        d="M 19.4 15 A 1.65 1.65 0 0 0 19.73 16.82 L 19.79 16.88 A 2 2 0 1 1 16.96 19.71 L 16.9 19.65 A 1.65 1.65 0 0 0 15.08 19.32 A 1.65 1.65 0 0 0 14 20.88 L 14 21 A 2 2 0 1 1 10 21 L 10 20.88 A 1.65 1.65 0 0 0 8.92 19.32 A 1.65 1.65 0 0 0 7.1 19.65 L 7.04 19.71 A 2 2 0 1 1 4.21 16.88 L 4.27 16.82 A 1.65 1.65 0 0 0 4.6 15 A 1.65 1.65 0 0 0 3.04 13.92 L 3 13.92 A 2 2 0 1 1 3 9.92 L 3.04 9.92 A 1.65 1.65 0 0 0 4.6 8.84 A 1.65 1.65 0 0 0 4.27 7.02 L 4.21 6.96 A 2 2 0 1 1 7.04 4.13 L 7.1 4.19 A 1.65 1.65 0 0 0 8.92 4.52 A 1.65 1.65 0 0 0 10 2.96 L 10 3 A 2 2 0 1 1 14 3 L 14 2.96 A 1.65 1.65 0 0 0 15.08 4.52 A 1.65 1.65 0 0 0 16.9 4.19 L 16.96 4.13 A 2 2 0 1 1 19.79 6.96 L 19.73 7.02 A 1.65 1.65 0 0 0 19.4 8.84 A 1.65 1.65 0 0 0 20.96 9.92 L 21 9.92 A 2 2 0 1 1 21 13.92 L 20.96 13.92 A 1.65 1.65 0 0 0 19.4 15 Z"
+        fill="none"
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+      />
+    </Svg>
   );
 }
 
 export default function RanksScreen() {
+  const insets = useSafeAreaInsets();
   const bottomPadding = useBottomTabBarPadding();
-  const [activeTab, setActiveTab] = useState(TABS[0]!);
+  const router = useRouter();
+  const { colors, isLight } = useTheme();
+
+  const { user: authUser } = useAuthStore();
+  const cachedIdentity = useProfileIdentityStore((s) =>
+    authUser?.id && s.identity?.userId === authUser.id ? s.identity : null,
+  );
+  const { profileData } = useProfileQueries();
+  const { currentLevel, totalXp } = useProgressionStore();
+
+  const [activeTab, setActiveTab] = useState<TabType>('global');
   const [searchQuery, setSearchQuery] = useState('');
-  const { currentLevel, currentRank } = useProgressionStore();
-  const { fetchSocialData, friends } = useSocialStore();
-  const MOCK_USER_ID = 'mock-user-id';
+  const debouncedSearchQuery = useDebounce(searchQuery, 350);
+  const [selectedGlobalUser, setSelectedGlobalUser] = useState<LeaderboardUser | null>(null);
 
+  // Quietly preload interstitial inventory when Ranks is visited (never show on screen open)
   useEffect(() => {
-    fetchSocialData(MOCK_USER_ID);
-  }, [fetchSocialData]);
+    interstitialAdManager.preload();
+  }, []);
 
-  // Here we would dynamically generate leaderboard from `friends` if activeTab === 'Friends'
-  // using MOCK_LEADERBOARD for showcase logic.
-  let listData = MOCK_LEADERBOARD;
-  if (activeTab === 'Friends') {
-    listData = MOCK_LEADERBOARD.slice(3, 7); // Mock filtered friends list
-  }
+  // TanStack Query for live authoritative global leaderboard (debounced to avoid network flooding)
+  const {
+    data: globalLeaderboard = [],
+    isLoading: isLoadingGlobal,
+    isError: isErrorGlobal,
+    refetch: refetchGlobal,
+    isRefetching: isRefetchingGlobal,
+  } = useGlobalLeaderboard(activeTab !== 'friends' ? debouncedSearchQuery : undefined);
 
-  const top3 = listData.slice(0, 3);
-  const filteredRest = listData
-    .slice(3)
-    .filter((entry) => entry.username.toLowerCase().includes(searchQuery.toLowerCase()));
+  // TanStack Query for live authoritative friends leaderboard (loaded lazily on Friends tab)
+  const {
+    data: friendsLeaderboard = [],
+    isLoading: isLoadingFriends,
+    isError: isErrorFriends,
+    refetch: refetchFriends,
+    isRefetching: isRefetchingFriends,
+  } = useFriendsLeaderboard(authUser?.id, undefined, activeTab === 'friends');
+
+  // TanStack Query for logged-in user's live rank position
+  const { data: userRankData, refetch: refetchUserRank } = useUserLeaderboardRank(authUser?.id);
+
+  const leaderboard = globalLeaderboard;
+  const isLoading = isLoadingGlobal;
+  const isError = isErrorGlobal;
+  const isRefetching = activeTab === 'friends' ? isRefetchingFriends : isRefetchingGlobal;
+
+  const handleRefresh = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (activeTab === 'friends') {
+      refetchFriends();
+    } else {
+      refetchGlobal();
+    }
+    refetchUserRank();
+  }, [activeTab, refetchGlobal, refetchFriends, refetchUserRank]);
+
+  const handleTabChange = useCallback((tab: TabType) => {
+    Haptics.selectionAsync().catch(() => {});
+    setActiveTab(tab);
+  }, []);
+
+  const top3 = useMemo(() => leaderboard.slice(0, 3), [leaderboard]);
+  const restUsers = useMemo(() => leaderboard.slice(3), [leaderboard]);
+
+  const isSearching = activeTab !== 'friends' && searchQuery.trim().length > 0;
+
+  const renderGlobalRow = useCallback(
+    ({ item, index }: { item: LeaderboardUser; index: number }) => (
+      <LeaderboardRow index={index} user={item} onPress={setSelectedGlobalUser} />
+    ),
+    [],
+  );
+
+  const globalListHeader = useMemo(() => {
+    if (!isSearching && top3.length > 0) {
+      return (
+        <View style={{ marginBottom: 12 }}>
+          <LeaderboardPodium top3={top3} onPressUser={setSelectedGlobalUser} />
+        </View>
+      );
+    }
+    return null;
+  }, [isSearching, top3]);
 
   return (
-    <>
-      <StatusBar style="light" />
-      <View style={styles.screen}>
-        {/* ── Sticky Your Position Hero ── */}
-        <Animated.View entering={FadeInDown.duration(400)} style={styles.stickyHeader}>
-          <Text style={styles.headerTitle}>HUNTER RANKINGS</Text>
+    <View style={[styles.screen, isLight && { backgroundColor: colors.bg.void }]}>
+      <StatusBar style={isLight ? 'dark' : 'light'} />
 
-          <GlassCard style={styles.yourHeroCard} variant="active">
-            <View style={styles.yourHeroRow}>
-              <View style={styles.yourHeroLeft}>
-                <Text style={styles.yourHeroLabel}>YOUR WORLD RANK</Text>
-                <Text style={styles.yourHeroRankNum}>#142,084</Text>
-                <Text style={styles.yourHeroPercentile}>Top 2% of Hunters</Text>
-              </View>
-              <View style={styles.yourHeroRight}>
-                <View style={styles.movementBadge}>
-                  <Text style={styles.movementIcon}>▲</Text>
-                  <Text style={styles.movementText}>+45</Text>
-                </View>
-                <Text style={styles.yourHeroStats}>
-                  Lv.{currentLevel} • {currentRank}
-                </Text>
-              </View>
-            </View>
-          </GlassCard>
-
-          {/* ── Tab Selector (Horizontal Scroll) ── */}
-          <ScrollView
-            horizontal
-            contentContainerStyle={styles.tabScrollContent}
-            showsHorizontalScrollIndicator={false}
-            style={styles.tabScroll}
+      {/* Top Header Section */}
+      <View
+        style={[
+          styles.headerContainer,
+          { paddingTop: insets.top + 8 },
+          isLight && { backgroundColor: colors.bg.void, borderBottomColor: colors.border.subtle },
+        ]}
+      >
+        {/* Back Button / Title */}
+        <View style={styles.topNavRow}>
+          <Pressable
+            accessibilityLabel="Go back"
+            accessibilityRole="button"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={styles.backButton}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              }
+            }}
           >
-            {TABS.map((tab) => {
-              const isActive = activeTab === tab;
-              const isSoon = tab.includes('Soon');
-              return (
-                <Pressable
-                  key={tab}
-                  style={[
-                    styles.tabPill,
-                    isActive && styles.tabPillActive,
-                    isSoon && styles.tabPillDisabled,
-                  ]}
-                  onPress={() => !isSoon && setActiveTab(tab)}
-                >
-                  <Text
-                    style={[
-                      styles.tabText,
-                      isActive && styles.tabTextActive,
-                      isSoon && styles.tabTextDisabled,
-                    ]}
-                  >
-                    {tab}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </Animated.View>
-
-        <ScrollView
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* ── Search Bar ── */}
-          <Animated.View
-            entering={FadeInDown.delay(100).duration(400)}
-            style={styles.searchContainer}
-          >
-            <GlassCard padding={12} style={styles.searchCard}>
-              <Text style={styles.searchIcon}>🔍</Text>
-              <TextInput
-                placeholder="Search hunters..."
-                placeholderTextColor={colors.text.muted}
-                style={styles.searchInput}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
+            <Svg height={16} viewBox="0 0 10 18" width={10}>
+              <Path
+                d="M 9 1 L 1 9 L 9 17"
+                fill="none"
+                stroke="#C084FC"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2.4"
               />
-            </GlassCard>
-          </Animated.View>
+            </Svg>
+            <RuneGlyph />
+            <Text style={[styles.headerLabel, isLight && { color: colors.text.primary }]}>
+              RANKS
+            </Text>
+          </Pressable>
 
-          {/* ── Top 3 Podium ── */}
-          {searchQuery === '' && (
-            <View style={styles.podiumRow}>
-              <PodiumCard entry={top3[1]!} position={2} />
-              <PodiumCard entry={top3[0]!} position={1} />
-              <PodiumCard entry={top3[2]!} position={3} />
-            </View>
-          )}
+          <CurrencyBalanceBar compact />
+        </View>
 
-          {/* ── Remaining Leaderboard ── */}
-          <View style={styles.listSection}>
-            {filteredRest.map((entry, i) => (
-              <LeaderboardRow key={entry.rank} entry={entry} index={i} />
-            ))}
-            {filteredRest.length === 0 && (
-              <Text style={styles.emptySearch}>No hunters found for "{searchQuery}"</Text>
+        {/* Large "Where you stand" Title */}
+        <View style={styles.titleWrapper}>
+          <Text style={[styles.largeTitle, isLight && { color: colors.text.primary }]}>
+            Where you{' '}
+            <Text
+              style={[
+                styles.standGradientText,
+                isLight && { color: '#7138D4', textShadowColor: 'transparent' },
+              ]}
+            >
+              stand
+            </Text>
+          </Text>
+          <LinearGradient
+            colors={['#8B5CF6', '#EC4899']}
+            end={{ x: 1, y: 0.5 }}
+            start={{ x: 0, y: 0.5 }}
+            style={styles.titleUnderline}
+          />
+        </View>
+
+        {/* Tabs and Settings Row */}
+        <View style={styles.tabAndSettingsRow}>
+          {/* Segmented Control Pill */}
+          <View
+            style={[
+              styles.tabBar,
+              isLight && { backgroundColor: '#E2E6EF', borderColor: '#CBD5E1' },
+            ]}
+          >
+            {/* Global Tab */}
+            <Pressable
+              accessibilityLabel="Global leaderboard"
+              accessibilityRole="tab"
+              style={styles.tabBtn}
+              onPress={() => handleTabChange('global')}
+            >
+              {activeTab === 'global' ? (
+                <LinearGradient
+                  colors={['#7C3AED', '#C026D3']}
+                  end={{ x: 1, y: 0.5 }}
+                  start={{ x: 0, y: 0.5 }}
+                  style={styles.tabActiveGradient}
+                >
+                  <Text style={styles.tabIcon}>🌐</Text>
+                  <Text style={styles.tabTextActive}>Global</Text>
+                </LinearGradient>
+              ) : (
+                <View style={styles.tabInactive}>
+                  <Text style={styles.tabIcon}>🌐</Text>
+                  <Text style={[styles.tabTextInactive, isLight && { color: '#536174' }]}>
+                    Global
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+
+            {/* Friends Tab */}
+            <Pressable
+              accessibilityLabel="Friends leaderboard"
+              accessibilityRole="tab"
+              style={styles.tabBtn}
+              onPress={() => handleTabChange('friends')}
+            >
+              {activeTab === 'friends' ? (
+                <LinearGradient
+                  colors={['#7C3AED', '#C026D3']}
+                  end={{ x: 1, y: 0.5 }}
+                  start={{ x: 0, y: 0.5 }}
+                  style={styles.tabActiveGradient}
+                >
+                  <Text style={styles.tabIcon}>👥</Text>
+                  <Text style={styles.tabTextActive}>Friends</Text>
+                </LinearGradient>
+              ) : (
+                <View style={styles.tabInactive}>
+                  <Text style={styles.tabIcon}>👥</Text>
+                  <Text style={[styles.tabTextInactive, isLight && { color: '#536174' }]}>
+                    Friends
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          </View>
+
+          {/* Settings Circular Button */}
+          <Pressable
+            accessibilityLabel="Settings"
+            accessibilityRole="button"
+            style={[
+              styles.settingsBtn,
+              isLight && { backgroundColor: '#FFFFFF', borderColor: '#E2E6EF' },
+            ]}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+              router.push('/(app)/profile/notifications');
+            }}
+          >
+            <SettingsGearIcon color={isLight ? '#7138D4' : '#C084FC'} />
+          </Pressable>
+        </View>
+
+        {/* Search Bar (Only shown on Global and My Rank; Friends tab has its own search bar inside) */}
+        {activeTab !== 'friends' && (
+          <View
+            style={[
+              styles.searchBox,
+              isLight && { backgroundColor: '#FFFFFF', borderColor: '#E2E6EF' },
+            ]}
+          >
+            <Text style={styles.searchIcon}>🔍</Text>
+            <TextInput
+              autoCapitalize="none"
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              placeholder="Search levelers by username..."
+              placeholderTextColor={isLight ? '#78869A' : '#71717A'}
+              style={[styles.searchInput, isLight && { color: '#172033' }]}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+            {isSearching && (
+              <Pressable
+                accessibilityLabel="Clear search"
+                accessibilityRole="button"
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={styles.clearBtn}
+                onPress={() => setSearchQuery('')}
+              >
+                <Text style={[styles.clearBtnText, isLight && { color: '#536174' }]}>✕</Text>
+              </Pressable>
             )}
           </View>
-        </ScrollView>
+        )}
       </View>
-    </>
+
+      {/* Main Scroll Content with Keyboard Support */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.keyboardAvoid}
+      >
+        {activeTab === 'friends' ? (
+          <ScrollView
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding + 24 }]}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl
+                colors={['#A855F7']}
+                refreshing={isRefetching}
+                tintColor="#A855F7"
+                onRefresh={handleRefresh}
+              />
+            }
+            showsVerticalScrollIndicator={false}
+          >
+            <FriendsTabSection
+              friends={friendsLeaderboard}
+              isError={isErrorFriends}
+              isLoading={isLoadingFriends}
+              onRefresh={handleRefresh}
+            />
+          </ScrollView>
+        ) : isLoading && !isRefetching ? (
+          /* Loading State */
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator color={isLight ? '#7138D4' : '#A855F7'} size="large" />
+            <Text style={[styles.loadingText, isLight && { color: '#7138D4' }]}>
+              Syncing leveler rankings...
+            </Text>
+          </View>
+        ) : isError ? (
+          /* Error State */
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyIcon}>⚠️</Text>
+            <Text style={[styles.emptyTitle, isLight && { color: colors.text.primary }]}>
+              FAILED TO LOAD RANKS
+            </Text>
+            <Text style={[styles.emptySubtitle, isLight && { color: colors.text.secondary }]}>
+              Could not retrieve real ranking data from the server.
+            </Text>
+            <Pressable accessibilityRole="button" style={styles.retryBtn} onPress={handleRefresh}>
+              <Text style={styles.retryBtnText}>Retry Connection</Text>
+            </Pressable>
+          </View>
+        ) : leaderboard.length === 0 ? (
+          /* Empty State */
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyIcon}>⚔️</Text>
+            <Text style={styles.emptyTitle}>
+              {isSearching ? 'NO LEVELERS FOUND' : 'NO ACTIVE LEVELERS YET'}
+            </Text>
+            <Text style={styles.emptySubtitle}>
+              {isSearching
+                ? `No leveler matches "${searchQuery}". Try a different username.`
+                : 'Complete training missions to climb the global rankings.'}
+            </Text>
+          </View>
+        ) : (
+          /* Virtualized Global Leaderboard List */
+          <FlatList
+            ListHeaderComponent={globalListHeader}
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding + 76 }]}
+            data={isSearching ? leaderboard : restUsers}
+            initialNumToRender={10}
+            keyExtractor={(item) => item.userId}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            maxToRenderPerBatch={10}
+            refreshControl={
+              <RefreshControl
+                colors={['#A855F7']}
+                refreshing={isRefetching}
+                tintColor="#A855F7"
+                onRefresh={handleRefresh}
+              />
+            }
+            removeClippedSubviews={Platform.OS === 'android'}
+            renderItem={renderGlobalRow}
+            showsVerticalScrollIndicator={false}
+            windowSize={5}
+          />
+        )}
+      </KeyboardAvoidingView>
+
+      {/* Floating Bottom Compact "My Rank" Card (Only shown on Global / My Rank) */}
+      {activeTab !== 'friends' && (
+        <View
+          pointerEvents="box-none"
+          style={[styles.bottomCardWrapper, { bottom: bottomPadding + 6 }]}
+        >
+          <CurrentUserRankCard
+            currentLevel={currentLevel}
+            fallbackAvatar={
+              profileData?.profile?.avatar_url ||
+              cachedIdentity?.avatarUrl ||
+              authUser?.user_metadata?.avatar_url
+            }
+            fallbackUsername={resolveDisplayUsername({
+              profile: profileData?.profile,
+              authUser,
+              cached: cachedIdentity,
+              defaultFallback: 'You',
+            })}
+            totalXp={totalXp}
+            user={userRankData ?? null}
+          />
+        </View>
+      )}
+
+      {/* Premium Leveler Action Modal for Global Leaderboard Taps */}
+      <LeaderboardUserActionModal
+        user={selectedGlobalUser}
+        visible={Boolean(selectedGlobalUser)}
+        onClose={() => setSelectedGlobalUser(null)}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.bg.void,
+    backgroundColor: '#05030B',
   },
-  stickyHeader: {
-    paddingTop: 56,
-    paddingHorizontal: spacing.screenHorizontal,
-    backgroundColor: 'rgba(9, 9, 14, 0.95)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
-    zIndex: 10,
-  },
-  headerTitle: {
-    fontFamily: fontFamily.rajdhani.bold,
-    fontSize: 28,
-    color: colors.text.primary,
-    letterSpacing: 2,
-    marginBottom: 16,
-  },
-
-  // ── Your Position Hero ──
-  yourHeroCard: {
-    padding: 16,
-    marginBottom: 16,
-  },
-  yourHeroRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  yourHeroLeft: {
+  keyboardAvoid: {
     flex: 1,
   },
-  yourHeroLabel: {
-    fontFamily: fontFamily.inter.bold,
-    fontSize: 10,
-    color: colors.purple[300],
-    letterSpacing: 1.5,
-    marginBottom: 4,
-  },
-  yourHeroRankNum: {
-    fontFamily: fontFamily.rajdhani.bold,
-    fontSize: 32,
-    color: colors.text.primary,
-    lineHeight: 36,
-  },
-  yourHeroPercentile: {
-    fontFamily: fontFamily.inter.semiBold,
-    fontSize: 12,
-    color: colors.semantic.success,
-    marginTop: 2,
-  },
-  yourHeroRight: {
-    alignItems: 'flex-end',
-  },
-  movementBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-    gap: 4,
-    marginBottom: 8,
-  },
-  movementIcon: {
-    fontSize: 10,
-    color: colors.semantic.successNeon,
-  },
-  movementText: {
-    fontFamily: fontFamily.mono.semiBold,
-    fontSize: 12,
-    color: colors.semantic.successNeon,
-  },
-  yourHeroStats: {
-    fontFamily: fontFamily.exo2.semiBold,
-    fontSize: 13,
-    color: colors.text.secondary,
-  },
-
-  // ── Tabs ──
-  tabScroll: {
-    marginHorizontal: -spacing.screenHorizontal,
-  },
-  tabScrollContent: {
-    paddingHorizontal: spacing.screenHorizontal,
-    paddingBottom: 16,
-    gap: 8,
-  },
-  tabPill: {
-    paddingVertical: 8,
+  headerContainer: {
     paddingHorizontal: 16,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  tabPillActive: {
-    backgroundColor: 'rgba(139, 60, 247, 0.2)',
-    borderColor: colors.purple[500],
-  },
-  tabPillDisabled: {
-    opacity: 0.5,
-  },
-  tabText: {
-    fontFamily: fontFamily.inter.semiBold,
-    fontSize: 13,
-    color: colors.text.muted,
-  },
-  tabTextActive: {
-    color: colors.purple[300],
-  },
-  tabTextDisabled: {
-    color: colors.text.muted,
-  },
-
-  scrollContent: {
-    paddingHorizontal: spacing.screenHorizontal,
-    paddingTop: 20,
-  },
-
-  // ── Search ──
-  searchContainer: {
-    marginBottom: 24,
-  },
-  searchCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  searchIcon: {
-    fontSize: 16,
-    opacity: 0.7,
-  },
-  searchInput: {
-    flex: 1,
-    fontFamily: fontFamily.inter.regular,
-    fontSize: 15,
-    color: colors.text.primary,
-    paddingVertical: 4,
-  },
-  emptySearch: {
-    fontFamily: fontFamily.inter.regular,
-    fontSize: 14,
-    color: colors.text.muted,
-    textAlign: 'center',
-    marginTop: 40,
-  },
-
-  // ── Podium ──
-  podiumRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'flex-end',
-    marginBottom: spacing.sectionGap,
-    gap: 8,
-  },
-  podiumWrapper: {
-    flex: 1,
-  },
-  podiumWrapperFirst: {
+    backgroundColor: '#05030B',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
     zIndex: 10,
   },
-  podiumCard: {
+  topNavRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(139, 60, 247, 0.2)',
-    paddingVertical: 16,
-    paddingHorizontal: 8,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  podiumCardFirst: {
-    paddingVertical: 24,
-    backgroundColor: 'rgba(139, 60, 247, 0.1)',
-    shadowOpacity: 0.6,
-    shadowRadius: 16,
-  },
-  podiumCrown: {
-    fontSize: 24,
+    justifyContent: 'space-between',
     marginBottom: 6,
-    textShadowColor: 'rgba(255, 215, 0, 0.8)',
+  },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  headerLabel: {
+    color: '#E2E8F0',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 2.2,
+    textTransform: 'uppercase',
+  },
+  titleWrapper: {
+    marginTop: 2,
+    marginBottom: 14,
+  },
+  largeTitle: {
+    color: '#FFFFFF',
+    fontSize: 30,
+    fontWeight: '900',
+    letterSpacing: 0.3,
+  },
+  standGradientText: {
+    color: '#D946EF',
+    textShadowColor: 'rgba(217, 70, 239, 0.65)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 10,
   },
-  podiumAvatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 8,
+  titleUnderline: {
+    width: 44,
+    height: 4,
+    borderRadius: 2,
+    marginTop: 6,
   },
-  podiumAvatarText: {
-    fontSize: 26,
-  },
-  podiumRankNum: {
-    fontFamily: fontFamily.mono.semiBold,
-    fontSize: 16,
-    marginBottom: 4,
-  },
-  podiumName: {
-    fontFamily: fontFamily.exo2.bold,
-    fontSize: 12,
-    color: colors.text.primary,
-    textAlign: 'center',
-    marginBottom: 4,
-  },
-  podiumLevel: {
-    fontFamily: fontFamily.mono.semiBold,
-    fontSize: 11,
-    color: colors.text.secondary,
-    marginBottom: 8,
-  },
-  podiumRankPill: {
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  podiumRankText: {
-    fontFamily: fontFamily.inter.bold,
-    fontSize: 10,
-    letterSpacing: 0.5,
-  },
-
-  // ── Leaderboard Rows ──
-  listSection: {
-    gap: 10,
-    marginBottom: spacing.sectionGap,
-  },
-  rowCard: {},
-  row: {
+  tabAndSettingsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    marginBottom: 12,
+    gap: 10,
   },
-  rowRank: {
-    fontFamily: fontFamily.mono.semiBold,
-    fontSize: 16,
-    color: colors.text.muted,
-    width: 36,
+  tabBar: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#110A24',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(139, 92, 246, 0.22)',
+    padding: 3,
+    height: 44,
   },
-  rowAvatarCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: 'rgba(139, 60, 247, 0.12)',
+  tabBtn: {
+    flex: 1,
+    height: '100%',
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  tabActiveGradient: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+    shadowColor: '#8B5CF6',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  tabInactive: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowAvatarText: {
-    fontSize: 20,
+  tabDivider: {
+    width: 1,
+    height: 16,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
-  rowInfo: {
+  tabIcon: {
+    fontSize: 13,
+    marginRight: 4,
+  },
+  tabTextActive: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  tabTextInactive: {
+    color: '#9CA3AF',
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  settingsBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#130C29',
+    borderWidth: 1,
+    borderColor: 'rgba(139, 92, 246, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#8B5CF6',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(19, 13, 38, 0.85)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(139, 92, 246, 0.25)',
+    paddingHorizontal: 14,
+    height: 42,
+    marginBottom: 12,
+  },
+  searchIcon: {
+    fontSize: 13,
+    marginRight: 8,
+  },
+  searchInput: {
     flex: 1,
+    color: '#FFFFFF',
+    fontSize: 13,
+    paddingVertical: 0,
   },
-  rowName: {
-    fontFamily: fontFamily.exo2.semiBold,
-    fontSize: 15,
-    color: colors.text.primary,
+  clearBtn: {
+    padding: 4,
   },
-  rowHunterRank: {
-    fontFamily: fontFamily.inter.semiBold,
+  clearBtnText: {
+    color: '#9CA3AF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  scrollContent: {
+    paddingHorizontal: 14,
+    paddingTop: 8,
+  },
+  listContainer: {
+    marginTop: 8,
+  },
+  bottomCardWrapper: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    zIndex: 20,
+  },
+  loadingContainer: {
+    paddingVertical: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    color: '#C084FC',
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 12,
+  },
+  emptyContainer: {
+    paddingVertical: 50,
+    paddingHorizontal: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyIcon: {
+    fontSize: 44,
+    marginBottom: 16,
+  },
+  emptyTitle: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  emptySubtitle: {
+    color: '#9CA3AF',
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginBottom: 18,
+  },
+  exploreBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 14,
+    backgroundColor: '#7C3AED',
+    shadowColor: '#8B5CF6',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  exploreBtnText: {
+    color: '#FFFFFF',
     fontSize: 12,
-    color: colors.text.muted,
-    marginTop: 2,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
-  rowRight: {
-    alignItems: 'flex-end',
+  retryBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    backgroundColor: '#7C3AED',
   },
-  rowLevel: {
-    fontFamily: fontFamily.mono.semiBold,
-    fontSize: 15,
-    color: colors.purple[400],
-  },
-  rowXp: {
-    fontFamily: fontFamily.mono.regular,
-    fontSize: 11,
-    color: colors.text.muted,
-    marginTop: 4,
+  retryBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

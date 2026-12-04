@@ -1,25 +1,62 @@
-node_modules
-*node_modules*
-.git
-.expo
-dist
-android/build
-ios/build
-android/.gradle
-node_modules
-*node_modules*
-.git
-.expo
-dist
-android/build
-ios/build
-android/.gradle
+# Dependencies
+node_modules/
+**/node_modules/
+.git/
+**/.git/
+
+# Local Native Build Outputs & Caches (Recursive)
+**/android/build/
+**/android/app/build/
+**/android/app/.cxx/
+**/android/.gradle/
+**/android/.kotlin/
+**/ios/build/
+**/ios/Pods/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/.gradle/
+android/.kotlin/
+ios/build/
+ios/Pods/
+
+# Build Outputs & Binary Archives
+builds/
+**/builds/
 *.apk
 *.aab
+
+# Scratch, Test Artifacts & Bundles
+scratch/
+**/scratch/
+test_bundle.js
+emoji_scan_report.json
+*.jsonl
+**/*.jsonl
+
+# Expo & Metro
+.expo/
+**/.expo/
+dist/
+web-build/
+
+# Next.js Build Outputs
+.next/
+**/.next/
+
+# Caches & Logs
 *.log
-supabase/.temp
-* - Copy*
-*- Copy*
+**/*.log
+.turbo/
+**/.turbo/
+.cache/
+**/.cache/
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Redundant File Copies & Backups
 apps - Copy/
 node_modules - Copy/
-**/android_backup/
+* - Copy*/
+* - Copy*

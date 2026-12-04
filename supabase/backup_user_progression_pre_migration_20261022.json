@@ -1,0 +1,164 @@
+[
+  {
+    "id": "23c31d71-0bdd-4c3c-8598-c25c2bfe1ffc",
+    "total_xp": 65,
+    "current_level": 1,
+    "coins": 7,
+    "gems": 0,
+    "created_at": "2026-08-01 12:27:21.582874+00",
+    "updated_at": "2026-08-22 11:30:31.074979+00"
+  },
+  {
+    "id": "806fefee-40cc-47ff-9dce-82811ab4b853",
+    "total_xp": 15,
+    "current_level": 1,
+    "coins": 7,
+    "gems": 0,
+    "created_at": "2026-08-01 12:35:31.804594+00",
+    "updated_at": "2026-08-10 16:21:07.072985+00"
+  },
+  {
+    "id": "7a72e915-d30d-4745-819d-56933a3da8d7",
+    "total_xp": 4335,
+    "current_level": 17,
+    "coins": 782,
+    "gems": 40,
+    "created_at": "2026-08-06 17:12:05.331833+00",
+    "updated_at": "2026-10-21 12:43:05.663754+00"
+  },
+  {
+    "id": "8bfedb72-6e30-403f-bc34-29301d9f1b78",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-08-22 16:40:26.622986+00",
+    "updated_at": "2026-08-22 16:40:26.622986+00"
+  },
+  {
+    "id": "4b2df2ef-4255-48e7-aef8-56be8584cfbe",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-08-22 16:40:27.058357+00",
+    "updated_at": "2026-08-22 16:40:27.058357+00"
+  },
+  {
+    "id": "1caae3f3-221b-4fa4-b0a8-fcb207aff09f",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-09-19 11:26:32.706786+00",
+    "updated_at": "2026-09-19 11:26:32.706786+00"
+  },
+  {
+    "id": "eccc9542-e734-4a2e-bc9d-ab20fa3be827",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-09-21 15:25:15.978159+00",
+    "updated_at": "2026-09-21 15:25:15.978159+00"
+  },
+  {
+    "id": "8108c94a-5778-4b48-92fd-d75ffe6398a0",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-09-25 08:13:59.616535+00",
+    "updated_at": "2026-09-25 08:13:59.616535+00"
+  },
+  {
+    "id": "2182bad1-049b-4eeb-89df-04b791187608",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-09-29 18:29:50.980355+00",
+    "updated_at": "2026-09-29 18:29:50.980355+00"
+  },
+  {
+    "id": "5590ab16-71cc-45db-ba12-1a7c3a030f3a",
+    "total_xp": 80,
+    "current_level": 1,
+    "coins": 25,
+    "gems": 0,
+    "created_at": "2026-10-01 15:03:27.163105+00",
+    "updated_at": "2026-10-21 17:26:26.078558+00"
+  },
+  {
+    "id": "21ab90f1-e56c-4248-b825-004acbe0dcb9",
+    "total_xp": 45,
+    "current_level": 1,
+    "coins": 5,
+    "gems": 0,
+    "created_at": "2026-10-11 11:51:37.237254+00",
+    "updated_at": "2026-10-18 14:49:24.300286+00"
+  },
+  {
+    "id": "c689785f-1d4e-4685-8f19-a802503d30ba",
+    "total_xp": 275,
+    "current_level": 3,
+    "coins": 30,
+    "gems": 0,
+    "created_at": "2026-10-14 10:18:18.613448+00",
+    "updated_at": "2026-10-21 11:51:48.685265+00"
+  },
+  {
+    "id": "9d46f340-76c8-4a10-8e21-82a5c0ee7f83",
+    "total_xp": 85,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-10-16 16:26:54.858723+00",
+    "updated_at": "2026-10-16 16:52:08.667991+00"
+  },
+  {
+    "id": "07d63cb9-353b-4c7f-9fd1-9c25fb0e9b08",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-10-16 17:06:36.725963+00",
+    "updated_at": "2026-10-16 17:06:36.725963+00"
+  },
+  {
+    "id": "597e7457-ef58-4abe-a3f7-295ba0254650",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-10-17 12:20:13.681935+00",
+    "updated_at": "2026-10-17 12:20:13.681935+00"
+  },
+  {
+    "id": "eb0ed521-c126-43a3-b96a-fc93caf1cfdb",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-10-17 12:22:23.395718+00",
+    "updated_at": "2026-10-17 12:22:23.395718+00"
+  },
+  {
+    "id": "873c31ed-c339-43cc-8ebe-3f6a197afe3b",
+    "total_xp": 0,
+    "current_level": 1,
+    "coins": 0,
+    "gems": 0,
+    "created_at": "2026-10-17 12:28:32.898553+00",
+    "updated_at": "2026-10-17 12:28:32.898553+00"
+  },
+  {
+    "id": "8988ee71-6fd6-46e9-860c-13c6e828bb45",
+    "total_xp": 20,
+    "current_level": 1,
+    "coins": 5,
+    "gems": 0,
+    "created_at": "2026-10-18 14:45:25.028714+00",
+    "updated_at": "2026-10-18 15:02:21.983915+00"
+  }
+]

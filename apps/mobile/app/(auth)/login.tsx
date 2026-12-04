@@ -14,39 +14,43 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Button } from '@/components/ui/Button';
-import { AppTextInput } from '@/components/ui/TextInput';
 import { OAuthButton } from '@/components/ui/OAuthButton';
+import { AppTextInput } from '@/components/ui/TextInput';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { useLogin } from '@/features/auth/hooks/useLogin';
-import { useAuthStore } from '@/store/auth.store';
+import { useGoogleAuth } from '@/features/auth/hooks/useGoogleAuth';
+import { useAuthStore, useOnboardingStore } from '@store';
+import { authService } from '@/features/auth/services';
 import { colors, fontFamily } from '@theme';
 
 export default function LoginScreen() {
   const { form, submit, isLoading, serverError } = useLogin();
+  const { signInWithGoogle, isLoading: isGoogleLoading, error: googleError } = useGoogleAuth();
   const {
     handleSubmit,
     watch,
     setValue,
     formState: { errors },
   } = form;
+  // eslint-disable-next-line unused-imports/no-unused-vars
   const setSession = useAuthStore((s) => s.setSession);
 
-  const handleDevBypass = () => {
-    setSession({
-      access_token: 'dev-token',
-      refresh_token: 'dev-token',
-      expires_in: 3600,
-      expires_at: Math.floor(Date.now() / 1000) + 3600,
-      token_type: 'bearer',
-      user: {
-        id: '12345678-1234-1234-1234-123456789012',
-        app_metadata: {},
-        user_metadata: {},
-        aud: 'authenticated',
-        created_at: new Date().toISOString(),
-        email: 'testhunter@real-leveling.dev',
-      },
-    } as any);
+  const handleDevBypass = async () => {
+    const { error } = await authService.signInAnonymously();
+    if (error) {
+      Alert.alert('Bypass Error', error.message);
+    }
+  };
+
+  const handleResetDevState = async () => {
+    try {
+      await authService.signOut();
+      useAuthStore.getState().signOut();
+      useOnboardingStore.getState().reset();
+      Alert.alert('Dev State Reset', 'Auth session and onboarding state have been reset.');
+    } catch (e) {
+      console.warn('Reset error:', e);
+    }
   };
 
   return (
@@ -62,11 +66,22 @@ export default function LoginScreen() {
         >
           {/* Header */}
           <View style={styles.header}>
-            <Button size="sm" style={styles.backBtn} variant="ghost" onPress={() => router.back()}>
+            <Button
+              size="sm"
+              style={styles.backBtn}
+              variant="ghost"
+              onPress={() => {
+                if (router.canGoBack()) {
+                  router.back();
+                } else {
+                  router.replace('/(auth)/welcome');
+                }
+              }}
+            >
               ← Back
             </Button>
             <Text style={styles.title}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Your journey continues, Hunter.</Text>
+            <Text style={styles.subtitle}>Your journey continues, Leveler.</Text>
           </View>
 
           {/* Form */}
@@ -80,6 +95,7 @@ export default function LoginScreen() {
             <Animated.View entering={FadeInDown.delay(100)}>
               <AppTextInput
                 errorMessage={errors.email?.message}
+                floatingLabel={false}
                 keyboardType="email-address"
                 label="Email"
                 returnKeyType="next"
@@ -95,6 +111,7 @@ export default function LoginScreen() {
               <AppTextInput
                 isPassword
                 errorMessage={errors.password?.message}
+                floatingLabel={false}
                 label="Password"
                 returnKeyType="done"
                 testID="login-password-input"
@@ -126,36 +143,47 @@ export default function LoginScreen() {
               </Button>
             </Animated.View>
 
-            <Animated.View entering={FadeInDown.delay(500)}>
-              <Button
-                size="lg"
-                style={{ marginTop: 12, backgroundColor: colors.semantic.success }}
-                onPress={handleDevBypass}
-              >
-                Bypass Login (Dev)
-              </Button>
+            {googleError && (
+              <View style={styles.errorBanner}>
+                <Text style={styles.errorBannerText}>{googleError}</Text>
+              </View>
+            )}
+
+            <Animated.View entering={FadeInDown.delay(450)} style={{ marginTop: 12 }}>
+              <OAuthButton
+                isLoading={isGoogleLoading}
+                provider="google"
+                onPress={signInWithGoogle}
+              />
             </Animated.View>
+
+            {__DEV__ && process.env.EXPO_PUBLIC_ENABLE_DEV_BYPASS === 'true' && (
+              <Animated.View entering={FadeInDown.delay(500)}>
+                <Button
+                  size="lg"
+                  style={{ marginTop: 12, backgroundColor: colors.semantic.success }}
+                  onPress={handleDevBypass}
+                >
+                  Bypass Login (Dev)
+                </Button>
+              </Animated.View>
+            )}
+
+            {__DEV__ && (
+              <Animated.View entering={FadeInDown.delay(550)}>
+                <Button
+                  size="sm"
+                  style={{ marginTop: 8 }}
+                  variant="ghost"
+                  onPress={handleResetDevState}
+                >
+                  Reset State to Fresh (Dev)
+                </Button>
+              </Animated.View>
+            )}
           </GlassCard>
 
-          {/* Divider */}
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or continue with</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          {/* OAuth */}
-          <View style={styles.oauthContainer}>
-            <OAuthButton
-              provider="google"
-              onPress={() => {
-                Alert.alert(
-                  'Coming Soon',
-                  'Google Sign-In will be available in a future update. Please sign in with email for now.',
-                );
-              }}
-            />
-          </View>
+          {/* OAuth options removed for V1 until implemented */}
 
           {/* Footer */}
           <View style={styles.footer}>

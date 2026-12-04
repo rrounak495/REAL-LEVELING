@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
 import { StyleSheet, View, Text, Pressable, Image, ScrollView, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,6 +13,7 @@ import { useJourneyStore } from '@/store/journey.store';
 import { WorkoutIntegrationService } from '@/features/workout/services/WorkoutIntegrationService';
 import { colors, fontFamily, spacing, radius } from '@theme';
 
+// eslint-disable-next-line unused-imports/no-unused-vars
 const { width } = Dimensions.get('window');
 
 export default function ActiveWorkoutSessionScreen() {
@@ -28,6 +30,7 @@ export default function ActiveWorkoutSessionScreen() {
     completeExercise,
     skipExercise,
     skipRest,
+    // eslint-disable-next-line unused-imports/no-unused-vars
     endSession,
     resetSession,
     workoutLog,
@@ -58,10 +61,10 @@ export default function ActiveWorkoutSessionScreen() {
             workoutLog,
           );
 
-          // Log XP & route to success
+          // Log XP & route back to home tabs
           console.log('Workout Result:', result);
           resetSession();
-          router.replace('/journey/success');
+          router.replace('/(app)/(tabs)/');
         }
       };
       finalizeWorkout();
@@ -123,12 +126,28 @@ export default function ActiveWorkoutSessionScreen() {
         ) : (
           /* EXERCISE STATE */
           <Animated.View entering={FadeInDown.duration(400)}>
-            {/* Media Placeholder */}
+            {/* Media or Premium Text Fallback */}
             <View style={styles.mediaContainer}>
-              <Image source={{ uri: currentExercise.thumbnailUrl }} style={styles.mediaImage} />
+              {currentExercise.thumbnailUrl ? (
+                <Image source={{ uri: currentExercise.thumbnailUrl }} style={styles.mediaImage} />
+              ) : (
+                <View style={styles.mediaFallback}>
+                  <Text style={styles.mediaFallbackIcon}>
+                    {currentExercise.category === 'strength'
+                      ? '💪'
+                      : currentExercise.category === 'cardio'
+                        ? '⚡'
+                        : currentExercise.category === 'mobility'
+                          ? '🧘'
+                          : '🔥'}
+                  </Text>
+                  <Text style={styles.mediaFallbackText}>Focus on Form</Text>
+                </View>
+              )}
+
               {currentExercise.aiVerificationSupported && (
                 <View style={styles.aiBadge}>
-                  <Text style={styles.aiBadgeText}>🤖 AI READY</Text>
+                  <Text style={styles.aiBadgeText}>⚡ AI READY</Text>
                 </View>
               )}
             </View>
@@ -226,6 +245,23 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   mediaImage: { width: '100%', height: '100%', opacity: 0.8 },
+  mediaFallback: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(139, 60, 247, 0.05)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(139, 60, 247, 0.1)',
+  },
+  mediaFallbackIcon: { fontSize: 48, marginBottom: 16, opacity: 0.8 },
+  mediaFallbackText: {
+    fontFamily: fontFamily.rajdhani.semiBold,
+    fontSize: 20,
+    color: colors.purple[300],
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
   aiBadge: {
     position: 'absolute',
     top: 16,

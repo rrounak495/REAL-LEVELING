@@ -56,7 +56,7 @@ export class WorkoutTemplateEngine {
       const st = Math.floor(this.INTERMEDIATE_BASE.steps * scale);
 
       return {
-        title: 'Hunter Conditioning',
+        title: 'Leveler Conditioning',
         description: `${p} Push-ups\n${s} Squats\n${w} Min Workout\n${st} Steps`,
         xpReward: 100 + Math.floor(scale * 20),
         estimatedMinutes: w + 30,

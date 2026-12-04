@@ -2,7 +2,7 @@
   "expo": {
     "name": "Real Leveling",
     "slug": "real-leveling",
-    "version": "0.1.0",
+    "version": "1.0.18",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "realleveling",
@@ -10,19 +10,33 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.realleveling.app",
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSMotionUsageDescription": "Real Leveling tracks your steps and physical activity to update your Hunter fitness stats."
+      }
     },
     "android": {
       "package": "com.realleveling.app",
-      "versionCode": 3,
+      "versionCode": 19,
+      "allowBackup": false,
+      "navigationBar": {
+        "backgroundColor": "#05051A"
+      },
       "adaptiveIcon": {
-        "backgroundColor": "#03030A",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png"
       },
       "permissions": [
-        "android.permission.RECEIVE_BOOT_COMPLETED"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS",
+        "com.android.alarm.permission.SET_ALARM",
+        "android.permission.ACTIVITY_RECOGNITION"
       ]
+    },
+    "notification": {
+      "icon": "./assets/notification-icon.png",
+      "color": "#2563EB"
     },
     "plugins": [
       "expo-router",
@@ -30,12 +44,38 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#03030A",
+          "backgroundColor": "#05051A",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#2563EB",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to let you set your custom profile avatar.",
+          "cameraPermission": false
+        }
+      ],
+      "@sentry/react-native",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-4629729099182915~6705838019",
+          "delayAppMeasurementInit": true,
+          "optimizeInitialization": true,
+          "optimizeAdLoading": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false
@@ -48,6 +88,14 @@
         "projectId": "61eaf520-0488-43f2-a0cd-074d5645fb05"
       }
     },
-    "owner": "rrounak49"
+    "owner": "rrounak49",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#05051A"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

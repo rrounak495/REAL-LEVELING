@@ -100,7 +100,7 @@ export interface ChapterTheme {
   /**
    * Stable theme identifier.
    * Used as the key when looking up theme tokens in the design system.
-   * Example: 'awakening' | 'rising' | 'shadow' | 'monarch'
+   * Example: 'awakening' | 'rising' | 'shadow' | 'sovereign'
    */
   readonly id: string;
   /**

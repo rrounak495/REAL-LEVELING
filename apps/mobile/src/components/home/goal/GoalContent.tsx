@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTheme } from '@theme';
 
 interface GoalContentProps {
   /** Primary goal statement. Max 2 lines, ellipsized if longer. */
@@ -9,6 +10,7 @@ interface GoalContentProps {
 }
 
 export const GoalContent = memo(function GoalContent({ title, description }: GoalContentProps) {
+  const { isLight } = useTheme();
   const hasDescription = Boolean(description?.trim());
 
   return (
@@ -18,14 +20,18 @@ export const GoalContent = memo(function GoalContent({ title, description }: Goa
         accessibilityRole="text"
         ellipsizeMode="tail"
         numberOfLines={2}
-        style={styles.title}
+        style={[styles.title, isLight && { color: '#172033' }]}
       >
         {title}
       </Text>
 
       {/* Description — rendered only when non-empty */}
       {hasDescription && (
-        <Text ellipsizeMode="tail" numberOfLines={3} style={styles.description}>
+        <Text
+          ellipsizeMode="tail"
+          numberOfLines={3}
+          style={[styles.description, isLight && { color: '#536174' }]}
+        >
           {description}
         </Text>
       )}

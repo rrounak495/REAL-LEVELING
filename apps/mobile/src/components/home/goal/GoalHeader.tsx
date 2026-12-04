@@ -1,16 +1,22 @@
 import React, { memo } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useTheme } from '@theme';
 
 interface GoalHeaderProps {
+  title?: string;
   onEditPress?: (() => void) | undefined;
 }
 
-export const GoalHeader = memo(function GoalHeader({ onEditPress }: GoalHeaderProps) {
+export const GoalHeader = memo(function GoalHeader({
+  title = 'CURRENT GOAL',
+  onEditPress,
+}: GoalHeaderProps) {
+  const { isLight } = useTheme();
   return (
     <View style={styles.row}>
       {/* Left — Section label */}
-      <Text accessibilityRole="header" style={styles.label}>
-        CURRENT GOAL
+      <Text accessibilityRole="header" style={[styles.label, isLight && { color: '#78869A' }]}>
+        {title}
       </Text>
 
       {/* Right — Edit icon button */}
@@ -21,7 +27,7 @@ export const GoalHeader = memo(function GoalHeader({ onEditPress }: GoalHeaderPr
         style={({ pressed }) => [styles.editButton, pressed && styles.editButtonPressed]}
         onPress={onEditPress}
       >
-        <Text style={styles.editIcon}>⋯</Text>
+        <Text style={[styles.editIcon, isLight && { color: '#78869A' }]}>⋯</Text>
       </Pressable>
     </View>
   );

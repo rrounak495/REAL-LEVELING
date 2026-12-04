@@ -8,5 +8,5 @@ export interface IAchievementRepository {
   getAllDefinitions(): Promise<AchievementEntity[]>;
 
   getUserAchievements(userId: string): Promise<UserAchievement[]>;
-  saveUserAchievement(userAchievement: UserAchievement): Promise<void>;
+  evaluateAchievements(userId: string): Promise<AchievementEntity[]>;
 }

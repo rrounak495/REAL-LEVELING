@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, Modal, TouchableOpacity, Image } from 'react-na
 import { colors } from '@/theme/colors';
 import { type ShopItem } from '@/types/inventory.types';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
-// import { X } from 'lucide-react-native'; // Native SVG crash
 import { RarityBadge } from './RarityBadge';
 
 interface PurchaseDialogProps {

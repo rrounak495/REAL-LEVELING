@@ -1,15 +1,50 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { MissionCard } from './MissionCard';
+import { resolveCompulsoryCategory, type CompulsoryCategoryType } from './missionCategories';
+import { fontFamily } from '@/theme';
 import type { Mission, MissionAction } from '@/types/mission.types';
 
+const ORDERED_CATEGORIES: readonly CompulsoryCategoryType[] = [
+  'FITNESS',
+  'HYDRATION',
+  'DEEP_WORK',
+  'MINDFULNESS',
+];
+
 interface MissionListProps extends MissionAction {
-  missions: readonly Mission[];
+  readonly missions: readonly Mission[];
 }
 
 export const MissionList = memo(function MissionList({ missions, ...actions }: MissionListProps) {
-  // Allow all passed missions to render (Foundation Missions + future Custom Habits)
-  const displayMissions = missions;
+  // Deduplicate and enforce the strict 4-category structure:
+  // 1. Fitness
+  // 2. Hydration
+  // 3. Deep Work
+  // 4. Mindfulness & Recovery
+  const displayMissions = useMemo(() => {
+    if (!missions || missions.length === 0) return [];
+
+    // Map each mission to its resolved compulsory category
+    // If multiple missions exist for the same category, prioritize completed ones
+    const categoryMap = new Map<CompulsoryCategoryType, Mission>();
+
+    for (const mission of missions) {
+      const category = resolveCompulsoryCategory(mission);
+      const existing = categoryMap.get(category);
+
+      if (!existing) {
+        categoryMap.set(category, mission);
+      } else if (existing.status !== 'completed' && mission.status === 'completed') {
+        categoryMap.set(category, mission);
+      }
+    }
+
+    // Return in deterministic O(N) 1 -> 2 -> 3 -> 4 order
+    return ORDERED_CATEGORIES.map((cat) => categoryMap.get(cat)).filter(
+      (m): m is Mission => m !== undefined,
+    );
+  }, [missions]);
 
   if (displayMissions.length === 0) {
     return (
@@ -30,7 +65,7 @@ export const MissionList = memo(function MissionList({ missions, ...actions }: M
 
 const styles = StyleSheet.create({
   list: {
-    gap: 16, // space.4 - Premium gap between quest cards
+    gap: 12, // Clean, balanced spacing between compulsory task cards
   },
   emptyContainer: {
     paddingVertical: 32,
@@ -38,9 +73,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyText: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: fontFamily.inter.regular,
     fontSize: 14,
-    color: '#6B7280', // text.muted
+    color: '#6B7280',
     fontStyle: 'italic',
   },
 });

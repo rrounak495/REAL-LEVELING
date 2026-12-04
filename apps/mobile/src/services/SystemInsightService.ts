@@ -11,7 +11,7 @@ export interface SystemInsight {
 export class SystemInsightService {
   /**
    * Resolves conflicting insights and returns a sorted list based on priority.
-   * Hunter OS Priority (lower number = higher priority):
+   * Leveler OS Priority (lower number = higher priority):
    * 1. Expiring real opportunities (e.g., Boss ending soon)
    * 2. Core Journey Objective (if uncompleted)
    * 3. Unclaimed earned rewards (Daily Chest, Journey Completion)
@@ -23,15 +23,7 @@ export class SystemInsightService {
    */
   static generateInsights(context: any): SystemInsight[] {
     const insights: SystemInsight[] = [];
-    const {
-      bossState,
-      progressionState,
-      systemState,
-      socialState,
-      journeyState,
-      habitState,
-      dayState,
-    } = context;
+    const { bossState, systemState, journeyState, habitState, dayState } = context;
 
     // 1. Expiring real opportunities (Boss Ending Soon)
     if (bossState?.activeWorldBoss && bossState.activeWorldBoss.status === 'enraged') {
@@ -75,7 +67,7 @@ export class SystemInsightService {
       });
     }
 
-    // 4. Contextual Habits (Hunter OS Reminders)
+    // 4. Contextual Habits (Leveler OS Reminders)
     // Morning: Hydration
     if (dayState === 'morning' && habitState?.canNotify('morning_hydration', 4)) {
       insights.push({
@@ -85,7 +77,7 @@ export class SystemInsightService {
         title: 'Morning Hydration',
         description: 'Start the day right. Log 500ml of water to fuel your system.',
         actionLabel: 'Log Water',
-        actionRoute: '/planner',
+        actionRoute: '/(tabs)/tasks',
       });
     }
 
@@ -101,7 +93,7 @@ export class SystemInsightService {
         title: 'Sleep Protocol',
         description: 'Recovery defines tomorrow’s strength. Prepare for sleep.',
         actionLabel: 'View Protocol',
-        actionRoute: '/planner',
+        actionRoute: '/(tabs)/tasks',
       });
     }
 
@@ -118,7 +110,7 @@ export class SystemInsightService {
         title: 'Active Recovery',
         description: 'You completed your mission earlier. Do a quick 5-minute stretch.',
         actionLabel: 'Start Routine',
-        actionRoute: '/planner',
+        actionRoute: '/(tabs)/tasks',
       });
     }
 
@@ -128,7 +120,7 @@ export class SystemInsightService {
         id: 'comeback_active',
         priority: 5,
         type: 'comeback',
-        title: 'Hunter Return Protocol',
+        title: 'Leveler Return Protocol',
         description: 'Welcome back. Complete one light mission to restore full System privileges.',
         actionLabel: 'View Missions',
         actionRoute: '/(tabs)',

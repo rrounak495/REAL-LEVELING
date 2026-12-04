@@ -1,10 +1,9 @@
 import { type SupabaseClient } from '@supabase/supabase-js';
-import { type IUserProfileRepository } from '../../domain/repositories/IUserProfileRepository';
-import { type UserProfile, type UserPreferences } from '../../domain/models/UserProfile';
+import {
+  type IUserProfileRepository,
+  type UserProfile,
+} from '../../domain/repositories/IUserProfileRepository';
 
-/**
- * src/features/user_foundation/infrastructure/repositories/SupabaseProfileRepository.ts
- */
 export class SupabaseProfileRepository implements IUserProfileRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
@@ -19,67 +18,29 @@ export class SupabaseProfileRepository implements IUserProfileRepository {
 
     return {
       id: data.id,
-      displayName: data.display_name,
-      avatarUrl: data.avatar_url,
-      onboardingStatus: data.onboarding_status,
-      experienceLevel: data.experience_level,
-      primaryGoalCategory: data.primary_goal_category,
-      premiumStatus: data.premium_status,
-      createdAt: data.created_at,
-      updatedAt: data.updated_at,
-    } as UserProfile;
-  }
-
-  async saveProfile(profile: UserProfile): Promise<void> {
-    const { error } = await this.supabase.from('profiles').upsert({
-      id: profile.id,
-      username: `hunter_${profile.id.substring(0, 8)}`,
-      display_name: profile.displayName,
-      avatar_url: profile.avatarUrl,
-      onboarding_status: profile.onboardingStatus,
-      experience_level: profile.experienceLevel,
-      primary_goal_category: profile.primaryGoalCategory,
-      premium_status: profile.premiumStatus,
-      updated_at: new Date().toISOString(),
-    });
-
-    if (error) throw error;
-  }
-
-  async updateOnboardingStatus(userId: string, status: string): Promise<void> {
-    const { error } = await this.supabase
-      .from('profiles')
-      .update({ onboarding_status: status })
-      .eq('id', userId);
-
-    if (error) throw error;
-  }
-
-  async getPreferences(userId: string): Promise<UserPreferences | null> {
-    const { data, error } = await this.supabase
-      .from('user_preferences')
-      .select('*')
-      .eq('user_id', userId)
-      .single();
-
-    if (error || !data) return null;
-
-    return {
-      userId: data.user_id,
-      notificationsEnabled: data.notifications_enabled,
-      timezone: data.timezone,
-      theme: data.theme,
+      display_name: data.full_name || data.display_name || data.username,
+      avatar_url: data.avatar_url,
+      bio: data.bio || null,
+      fitness_goal: data.fitness_goal || data.primary_goal_category || 'general',
+      fitness_experience: data.fitness_experience || data.experience_level || 'BEGINNER',
+      training_location: data.training_location || 'gym',
+      timezone: data.timezone || null,
+      created_at: data.created_at,
+      updated_at: data.updated_at,
     };
   }
 
-  async savePreferences(preferences: UserPreferences): Promise<void> {
-    const { error } = await this.supabase.from('user_preferences').upsert({
-      user_id: preferences.userId,
-      notifications_enabled: preferences.notificationsEnabled,
-      timezone: preferences.timezone,
-      theme: preferences.theme,
-    });
+  async updateProfile(userId: string, updates: Partial<UserProfile>): Promise<void> {
+    const dbUpdates: any = {};
+    if (updates.display_name) dbUpdates.full_name = updates.display_name;
+    if (updates.avatar_url) dbUpdates.avatar_url = updates.avatar_url;
+    if (updates.bio !== undefined) dbUpdates.bio = updates.bio;
+    if (updates.timezone) dbUpdates.timezone = updates.timezone;
+    if (updates.fitness_experience) dbUpdates.fitness_experience = updates.fitness_experience;
+    if (updates.fitness_goal) dbUpdates.fitness_goal = updates.fitness_goal;
 
-    if (error) throw error;
+    if (Object.keys(dbUpdates).length > 0) {
+      await this.supabase.from('profiles').update(dbUpdates).eq('id', userId);
+    }
   }
 }

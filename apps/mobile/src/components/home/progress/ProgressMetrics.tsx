@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTheme } from '@theme';
 import type { ProgressMetric } from '@/types/progress.types';
 
 interface ProgressMetricsProps {
@@ -8,6 +9,7 @@ interface ProgressMetricsProps {
 }
 
 export const ProgressMetrics = memo(function ProgressMetrics({ metrics }: ProgressMetricsProps) {
+  const { isLight } = useTheme();
   // Ensure we don't crash if less than 4 metrics are passed, but only render up to 4.
   const displayMetrics = metrics.slice(0, 4);
 
@@ -15,10 +17,18 @@ export const ProgressMetrics = memo(function ProgressMetrics({ metrics }: Progre
     <View style={styles.grid}>
       {displayMetrics.map((metric) => (
         <View key={metric.id} style={styles.cell}>
-          <Text adjustsFontSizeToFit numberOfLines={1} style={styles.value}>
+          <Text
+            adjustsFontSizeToFit
+            numberOfLines={1}
+            style={[styles.value, isLight && { color: '#172033' }]}
+          >
             {metric.value}
           </Text>
-          <Text ellipsizeMode="tail" numberOfLines={1} style={styles.label}>
+          <Text
+            ellipsizeMode="tail"
+            numberOfLines={1}
+            style={[styles.label, isLight && { color: '#536174' }]}
+          >
             {metric.label}
           </Text>
         </View>
@@ -31,7 +41,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 28, // space.7
+    rowGap: 16, // reduced from 28
     columnGap: 16, // space.4
   },
   cell: {

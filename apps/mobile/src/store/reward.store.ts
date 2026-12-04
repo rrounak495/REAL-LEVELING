@@ -49,20 +49,28 @@ export const useRewardStore = create<RewardState>((set) => ({
     } as AnyRewardEvent;
 
     set((state) => {
-      const newQueue = [...state.queue, newEvent];
+      const active = state.queue[0];
+      if (!active) {
+        return { queue: [newEvent] };
+      }
 
-      // Sort by priority (higher priority first)
-      newQueue.sort((a, b) => b.priority - a.priority);
+      // Keep active head pinned at index 0, sort only pending events to prevent mid-flight displacement
+      const pending = state.queue.slice(1);
+      const sortedPending = [...pending, newEvent].sort((a, b) => b.priority - a.priority);
 
-      return { queue: newQueue };
+      return { queue: [active, ...sortedPending] };
     });
   },
 
   shiftReward: () => {
-    set((state) => ({
-      queue: state.queue.slice(1),
-      isAnimating: false,
-    }));
+    set((state) => {
+      const remaining = state.queue.slice(1);
+      return {
+        queue: remaining,
+        // Keep isAnimating true if items remain in queue to eliminate 1-frame unmount flash
+        isAnimating: remaining.length > 0,
+      };
+    });
   },
 
   setAnimating: (status: boolean) => {

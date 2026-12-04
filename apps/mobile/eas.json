@@ -6,7 +6,13 @@
   "build": {
     "base": {
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "development"
+        "EXPO_PUBLIC_APP_ENV": "development",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://xshqlmiavazspsxmjsvk.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzaHFsbWlhdmF6c3BzeG1qc3ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MTU0NTcsImV4cCI6MjEwMTA5MTQ1N30.xQ12DM26wJhm-pK0-N_044W862w4jtF_cSjnETNS0Cs",
+        "EXPO_PUBLIC_REVENUECAT_API_KEY_ANDROID": "dummy_key_placeholder",
+        "EXPO_PUBLIC_POSTHOG_API_KEY": "phc_dummy1234567890",
+        "EXPO_PUBLIC_POSTHOG_HOST": "https://app.posthog.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://dummy@o0.ingest.sentry.io/0"
       }
     },
     "development": {
@@ -34,6 +40,7 @@
     },
     "production": {
       "extends": "base",
+      "environment": "production",
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle",

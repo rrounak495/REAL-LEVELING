@@ -1,0 +1,1 @@
+BEGIN; set local "request.jwt.claims" = '{"sub": "23c31d71-0bdd-4c3c-8598-c25c2bfe1ffc"}'; select public.complete_mission('23c31d71-0bdd-4c3c-8598-c25c2bfe1ffc', '97c0243a-5860-4769-b998-4a3cfd2802e2'); COMMIT;

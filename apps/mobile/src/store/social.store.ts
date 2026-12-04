@@ -8,6 +8,7 @@ export interface SocialState {
   friends: FriendshipRow[];
   friendRequests: FriendshipRow[];
   notifications: NotificationRow[];
+  blockedUsers: string[];
   isLoading: boolean;
   error: string | null;
 
@@ -17,6 +18,29 @@ export interface SocialState {
   sendFriendRequest: (userId: string, friendId: string) => Promise<boolean>;
   acceptFriendRequest: (requestId: string) => Promise<void>;
   rejectFriendRequest: (requestId: string) => Promise<void>;
+  blockUser: (blockerId: string, blockedId: string) => Promise<void>;
+  unblockUser: (blockerId: string, blockedId: string) => Promise<void>;
+  reportUser: (
+    reporterId: string,
+    reportedUserId: string,
+    reason: any,
+    details?: string,
+  ) => Promise<void>;
+  reportPost: (
+    reporterId: string,
+    reportedPostId: string,
+    reason: any,
+    details?: string,
+  ) => Promise<void>;
+  reportComment: (
+    reporterId: string,
+    commentId: string,
+    reportedUserId: string,
+    postId: string,
+    reason: any,
+    commentContent?: string,
+  ) => Promise<void>;
+  reset: () => void;
 }
 
 export const useSocialStore = create<SocialState>((set, get) => ({
@@ -25,19 +49,33 @@ export const useSocialStore = create<SocialState>((set, get) => ({
   friends: [],
   friendRequests: [],
   notifications: [],
+  blockedUsers: [],
   isLoading: false,
   error: null,
+
+  reset: () =>
+    set({
+      followers: [],
+      following: [],
+      friends: [],
+      friendRequests: [],
+      notifications: [],
+      blockedUsers: [],
+      isLoading: false,
+      error: null,
+    }),
 
   fetchSocialData: async (userId: string) => {
     set({ isLoading: true, error: null });
 
-    const [followersRes, followingRes, friendsRes, requestsRes, notificationsRes] =
+    const [followersRes, followingRes, friendsRes, requestsRes, notificationsRes, blockedRes] =
       await Promise.all([
         repositories.social.getFollowers(userId),
         repositories.social.getFollowing(userId),
         repositories.social.getFriends(userId),
         repositories.social.getFriendRequests(userId),
         repositories.social.getNotifications(userId),
+        repositories.social.getBlockedUsers(userId),
       ]);
 
     set({
@@ -46,18 +84,25 @@ export const useSocialStore = create<SocialState>((set, get) => ({
       friends: friendsRes.success ? friendsRes.data : [],
       friendRequests: requestsRes.success ? requestsRes.data : [],
       notifications: notificationsRes.success ? notificationsRes.data : [],
+      blockedUsers: blockedRes.success ? blockedRes.data : [],
       isLoading: false,
     });
   },
 
   followUser: async (followerId, followingId) => {
-    await repositories.social.followUser(followerId, followingId);
+    const res = await repositories.social.followUser(followerId, followingId);
+    if (!res.success) {
+      throw res.error ?? new Error('Unable to follow user.');
+    }
     // Refresh to get updated following count
     await get().fetchSocialData(followerId);
   },
 
   unfollowUser: async (followerId, followingId) => {
-    await repositories.social.unfollowUser(followerId, followingId);
+    const res = await repositories.social.unfollowUser(followerId, followingId);
+    if (!res.success) {
+      throw res.error ?? new Error('Unable to unfollow user.');
+    }
     await get().fetchSocialData(followerId);
   },
 
@@ -80,5 +125,34 @@ export const useSocialStore = create<SocialState>((set, get) => ({
     set((state) => ({
       friendRequests: state.friendRequests.filter((req) => req.id !== requestId),
     }));
+  },
+
+  blockUser: async (blockerId, blockedId) => {
+    await repositories.social.blockUser(blockerId, blockedId);
+    await get().fetchSocialData(blockerId);
+  },
+
+  unblockUser: async (blockerId, blockedId) => {
+    await repositories.social.unblockUser(blockerId, blockedId);
+    await get().fetchSocialData(blockerId);
+  },
+
+  reportUser: async (reporterId, reportedUserId, reason, details) => {
+    await repositories.social.reportUser(reporterId, reportedUserId, reason, details);
+  },
+
+  reportPost: async (reporterId, reportedPostId, reason, details) => {
+    await repositories.social.reportPost(reporterId, reportedPostId, reason, details);
+  },
+
+  reportComment: async (reporterId, commentId, reportedUserId, postId, reason, commentContent) => {
+    await repositories.social.reportComment(
+      reporterId,
+      commentId,
+      reportedUserId,
+      postId,
+      reason,
+      commentContent,
+    );
   },
 }));

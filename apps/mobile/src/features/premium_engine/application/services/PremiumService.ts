@@ -6,6 +6,7 @@ import { AppError } from '../../../../lib/errors';
 export class PremiumService implements IPremiumService {
   constructor(private readonly premiumRepo: IPremiumRepository) {}
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async processSubscriptionUpdate(userId: string, payload: Record<string, unknown>): Promise<void> {
     // In a real app, parse the payload from Stripe/RevenueCat
     // For now, this is a stub for Sprint 3.

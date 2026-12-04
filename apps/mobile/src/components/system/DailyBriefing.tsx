@@ -5,13 +5,23 @@ import Animated, { FadeIn, SlideInDown, ZoomIn } from 'react-native-reanimated';
 import { useSystemStore } from '@/store/system.store';
 import { useProgressionStore } from '@/store/progression.store';
 import { useAuthStore } from '@/store/auth.store';
+import { useProfileIdentityStore } from '@/store/profileIdentity.store';
+import { useProfileQueries } from '@/hooks/useProfileQueries';
+import { resolveDisplayUsername } from '@/features/profile/utils/profileIdentity';
 // import { ChevronRight } from 'lucide-react-native'; // Native SVG crash
 
 export function DailyBriefing() {
   const { hasViewedBriefing, markBriefingViewed, insights, nextBestAction } = useSystemStore();
   const { currentLevel, currentRank } = useProgressionStore();
   const user = useAuthStore((s) => s.user);
-  const username = user?.user_metadata?.username || 'Hunter';
+  const cachedIdentity = useProfileIdentityStore((s) => s.identity);
+  const { profileData } = useProfileQueries();
+  const username = resolveDisplayUsername({
+    profile: profileData?.profile,
+    authUser: user,
+    cached: cachedIdentity,
+    defaultFallback: 'Leveler',
+  });
 
   if (hasViewedBriefing) return null;
 

@@ -7,6 +7,7 @@ import type {
   ISkillRepository,
   Skill,
   SkillCategory,
+  SkillCategoryWithSkills,
   SkillInsert,
   SkillUpdate,
 } from '../interfaces';
@@ -24,6 +25,31 @@ export class SkillRepository implements ISkillRepository {
 
       if (error) return { success: false, error: new DatabaseError(error.message, error) };
       return { success: true, data };
+    } catch (e: unknown) {
+      return {
+        success: false,
+        error: new DatabaseError(e instanceof Error ? e.message : 'Unknown database error', e),
+      };
+    }
+  }
+
+  async getCategoriesWithSkills(): Promise<Result<SkillCategoryWithSkills[]>> {
+    try {
+      const { data, error } = await this.supabase
+        .from('skill_categories')
+        .select('*, skills(*)')
+        .order('name');
+
+      if (error) return { success: false, error: new DatabaseError(error.message, error) };
+
+      const formatted = ((data || []) as unknown as (SkillCategory & { skills: Skill[] })[]).map(
+        (cat) => ({
+          ...cat,
+          skills: [...(cat.skills || [])].sort((a, b) => a.name.localeCompare(b.name)),
+        }),
+      );
+
+      return { success: true, data: formatted };
     } catch (e: unknown) {
       return {
         success: false,

@@ -1,76 +1,104 @@
 import React from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { colors, fontFamily } from '@theme';
+import { useTheme, fontFamily } from '@theme';
+
+const CARD_RADIUS = 16;
+const ICON_SIZE = 48;
+const ICON_RADIUS = 12;
 
 export interface MenuItemProps {
   icon: React.ReactNode;
   iconBgColor: string;
+  iconBorderColor: string;
   title: string;
   subtitle: string;
-  showDivider?: boolean;
   onPress?: () => void;
 }
 
-export function MenuItem({ icon, iconBgColor, title, subtitle, showDivider = true, onPress }: MenuItemProps) {
+export function MenuItem({ icon, iconBgColor, title, subtitle, onPress }: MenuItemProps) {
+  const { colors, isLight } = useTheme();
+
   return (
-    <View style={styles.wrapper}>
-      <Pressable style={({ pressed }) => [styles.container, pressed && styles.pressed]} onPress={onPress}>
-        <View style={[styles.iconContainer, { backgroundColor: iconBgColor }]}>
+    <Pressable style={({ pressed }) => [pressed && styles.pressed]} onPress={onPress}>
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: isLight ? '#FFFFFF' : '#13111C',
+            borderColor: isLight ? '#E2E6EF' : 'rgba(255, 255, 255, 0.08)',
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.iconBox,
+            {
+              backgroundColor: iconBgColor,
+            },
+          ]}
+        >
           {icon}
         </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+
+        <View style={styles.textBox}>
+          <Text numberOfLines={1} style={[styles.title, { color: colors.text.primary }]}>
+            {title}
+          </Text>
+          <Text numberOfLines={1} style={[styles.subtitle, { color: colors.text.secondary }]}>
+            {subtitle}
+          </Text>
         </View>
-        <ChevronRight size={20} color="#6B7280" />
-      </Pressable>
-      {showDivider && <View style={styles.divider} />}
-    </View>
+
+        <View style={styles.chevronBox}>
+          <ChevronRight color={isLight ? '#78869A' : 'rgba(255, 255, 255, 0.3)'} size={18} />
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    width: '100%',
-  },
-  container: {
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: 12,
     paddingHorizontal: 16,
+    borderRadius: CARD_RADIUS,
+    borderWidth: 1,
+    height: 80,
   },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.65,
+    transform: [{ scale: 0.98 }],
   },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+  iconBox: {
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    borderRadius: ICON_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
+    flexShrink: 0,
   },
-  textContainer: {
+  textBox: {
     flex: 1,
     justifyContent: 'center',
   },
   title: {
-    fontFamily: fontFamily.inter.semiBold,
+    fontFamily: fontFamily.inter.bold,
     fontSize: 15,
-    color: '#F9FAFB',
-    marginBottom: 4,
+    letterSpacing: 0.2,
+    lineHeight: 20,
+    marginBottom: 2,
   },
   subtitle: {
     fontFamily: fontFamily.inter.regular,
     fontSize: 12,
-    color: '#9CA3AF',
   },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    marginLeft: 72, // 16 (padding) + 40 (icon) + 16 (margin)
-    marginRight: 16,
+  chevronBox: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 8,
   },
 });
-

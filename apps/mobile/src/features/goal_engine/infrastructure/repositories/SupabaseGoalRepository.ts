@@ -166,6 +166,7 @@ export class SupabaseGoalRepository implements IGoalRepository {
     }
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async getTemplatesByCategory(category: string): Promise<GoalTemplate[]> {
     // Currently there's no goal_templates table in DB, so returning empty to satisfy compilation
     // Will be populated when table is created

@@ -10,6 +10,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import type { Href } from 'expo-router';
 import { mmkvZustandStorage } from '@lib/storage';
 
 /** Predefined goal categories the user can select during onboarding */
@@ -45,10 +46,13 @@ export const ONBOARDING_GOALS: OnboardingGoal[] = [
   },
 ];
 
+export type OnboardingGoalId = 'weight_loss' | 'muscle_gain' | 'general_fitness' | 'deep_work';
+
 // ── State Shape ───────────────────────────────────────────────────────────
 interface OnboardingState {
   username: string;
   displayName: string;
+  selectedGoals: OnboardingGoalId[];
   fitnessGoal: 'weight_loss' | 'muscle_gain' | 'general_fitness' | null;
   fitnessExperience: 'beginner' | 'intermediate' | 'experienced' | null;
   trainingLocation: 'home' | 'gym' | 'both' | null;
@@ -56,18 +60,22 @@ interface OnboardingState {
   selectedSkillIds: string[];
   notificationsGranted: boolean;
   gender: 'male' | 'female' | null;
+  discoverCompleted: boolean;
 }
 
 interface OnboardingActions {
   setUsername: (username: string) => void;
   setDisplayName: (name: string) => void;
-  setFitnessGoal: (goal: 'weight_loss' | 'muscle_gain' | 'general_fitness') => void;
+  toggleGoal: (goalId: OnboardingGoalId) => void;
+  setSelectedGoals: (goals: OnboardingGoalId[]) => void;
+  setFitnessGoal: (goal: 'weight_loss' | 'muscle_gain' | 'general_fitness' | null) => void;
   setFitnessExperience: (exp: 'beginner' | 'intermediate' | 'experienced') => void;
   setTrainingLocation: (loc: 'home' | 'gym' | 'both') => void;
   setAvailableDailyTime: (time: 15 | 30 | 45 | 60) => void;
   toggleSkill: (skillId: string) => void;
   setNotificationsGranted: (granted: boolean) => void;
   setGender: (gender: 'male' | 'female') => void;
+  setDiscoverCompleted: (completed: boolean) => void;
   reset: () => void;
 }
 
@@ -76,6 +84,7 @@ type OnboardingStore = OnboardingState & OnboardingActions;
 const INITIAL_STATE: OnboardingState = {
   username: '',
   displayName: '',
+  selectedGoals: [],
   fitnessGoal: null,
   fitnessExperience: null,
   trainingLocation: null,
@@ -83,6 +92,7 @@ const INITIAL_STATE: OnboardingState = {
   selectedSkillIds: [],
   notificationsGranted: false,
   gender: null,
+  discoverCompleted: false,
 };
 
 export const useOnboardingStore = create<OnboardingStore>()(
@@ -99,6 +109,40 @@ export const useOnboardingStore = create<OnboardingStore>()(
       setDisplayName: (displayName) => {
         set((state) => {
           state.displayName = displayName;
+        });
+      },
+
+      toggleGoal: (goalId) => {
+        set((state) => {
+          if (!state.selectedGoals) {
+            state.selectedGoals = [];
+          }
+          const idx = state.selectedGoals.indexOf(goalId);
+          if (idx === -1) {
+            if (state.selectedGoals.length < 3) {
+              state.selectedGoals.push(goalId);
+            }
+          } else {
+            state.selectedGoals.splice(idx, 1);
+          }
+
+          // Maintain backwards-compatible fitnessGoal
+          const primaryFitness = state.selectedGoals.find((g) => g !== 'deep_work') as
+            'weight_loss' | 'muscle_gain' | 'general_fitness';
+          state.fitnessGoal =
+            primaryFitness ||
+            (state.selectedGoals.includes('deep_work') ? 'general_fitness' : null);
+        });
+      },
+
+      setSelectedGoals: (goals) => {
+        set((state) => {
+          state.selectedGoals = goals.slice(0, 3);
+          const primaryFitness = state.selectedGoals.find((g) => g !== 'deep_work') as
+            'weight_loss' | 'muscle_gain' | 'general_fitness';
+          state.fitnessGoal =
+            primaryFitness ||
+            (state.selectedGoals.includes('deep_work') ? 'general_fitness' : null);
         });
       },
 
@@ -152,6 +196,12 @@ export const useOnboardingStore = create<OnboardingStore>()(
         });
       },
 
+      setDiscoverCompleted: (completed) => {
+        set((state) => {
+          state.discoverCompleted = completed;
+        });
+      },
+
       reset: () => {
         set(() => ({ ...INITIAL_STATE }));
       },
@@ -162,3 +212,29 @@ export const useOnboardingStore = create<OnboardingStore>()(
     },
   ),
 );
+
+/**
+ * Calculates the exact resume screen in the onboarding flow based on existing saved state.
+ * If no state is set (or fresh launch), starts at Step 1: Username selection.
+ */
+export function getResumeOnboardingRoute(state: OnboardingState): Href {
+  if (!state.username || state.username.trim().length < 3) {
+    return '/(onboarding)/username';
+  }
+  if (!state.gender) {
+    return '/(onboarding)/avatar';
+  }
+  const hasValidGoals =
+    (Array.isArray(state.selectedGoals) && state.selectedGoals.length >= 2) ||
+    Boolean(state.fitnessGoal);
+  if (!hasValidGoals) {
+    return '/(onboarding)/goals';
+  }
+  if (!state.fitnessExperience) {
+    return '/(onboarding)/experience';
+  }
+  if (!state.discoverCompleted) {
+    return '/(onboarding)/discover';
+  }
+  return '/(onboarding)/permissions';
+}

@@ -49,7 +49,7 @@ export const CHAPTER_REGISTRY = [
     id: CHAPTER_IDS.CHAPTER_1,
     slug: 'first-awakening',
     name: 'First Awakening',
-    tagline: 'Every hunter begins with a single step.',
+    tagline: 'Every leveler begins with a single step.',
     levelStart: 1,
     levelEnd: 10,
     xpRange: { min: 0, max: 4_500 },
@@ -76,11 +76,11 @@ export const CHAPTER_REGISTRY = [
     bossIds: [],
   },
 
-  // ── Chapter 2 — Rising Hunter ─────────────────────────────────────────────
+  // ── Chapter 2 — Rising Leveler ─────────────────────────────────────────────
   {
     id: CHAPTER_IDS.CHAPTER_2,
     slug: 'rising-hunter',
-    name: 'Rising Hunter',
+    name: 'Rising Leveler',
     tagline: 'The dungeon grows deeper. So do you.',
     levelStart: 11,
     levelEnd: 20,
@@ -140,11 +140,11 @@ export const CHAPTER_REGISTRY = [
     bossIds: [],
   },
 
-  // ── Chapter 4 — Monarch's Path ────────────────────────────────────────────
+  // ── Chapter 4 — Sovereign's Path ──────────────────────────────────────────
   {
     id: CHAPTER_IDS.CHAPTER_4,
-    slug: 'monarchs-path',
-    name: "Monarch's Path",
+    slug: 'sovereigns-path',
+    name: "Sovereign's Path",
     tagline: 'Few dare walk this far.',
     levelStart: 31,
     levelEnd: 40,
@@ -153,20 +153,20 @@ export const CHAPTER_REGISTRY = [
     difficulty: 'expert',
     unlockRequirement: { type: 'subscription' },
     theme: {
-      id: 'monarch',
+      id: 'sovereign',
       primaryColor: '#D97706', // gold-500 — royalty, mastery
       accentColor: '#FCD34D', // gold-400 — crown glow
-      backgroundVariantId: 'bg_monarch',
+      backgroundVariantId: 'bg_sovereign',
     },
-    iconId: 'icon_chapter_monarch',
+    iconId: 'icon_chapter_sovereign',
     unlockAnimationId: 'anim_chapter_4_unlock',
     completionAnimationId: 'anim_chapter_4_complete',
     lockedArtworkId: 'art_chapter_4_locked',
     completionReward: {
       xpBonus: 2_000,
       gemsBonus: 200,
-      avatarEvolutionId: 'monarch_v1',
-      rewardIds: ['title_monarch', 'badge_chapter_4'],
+      avatarEvolutionId: 'sovereign_v1',
+      rewardIds: ['title_sovereign', 'badge_chapter_4'],
     },
     storyContentIds: [],
     bossIds: [],

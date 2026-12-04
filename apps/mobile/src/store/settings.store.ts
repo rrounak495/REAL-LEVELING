@@ -1,56 +1,51 @@
 import { create } from 'zustand';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { mmkvZustandStorage } from '@/lib/storage';
+
+export type TextSizeType = 'small' | 'medium' | 'large';
 
 export interface SettingsState {
-  theme: 'light' | 'dark' | 'system';
-  notificationsEnabled: boolean;
-  reminderPreferences: {
-    dailyMission: boolean;
-    goalReminder: boolean;
-    missedMission: boolean;
-  };
   language: string;
-  setTheme: (theme: 'light' | 'dark' | 'system') => void;
-  toggleNotifications: (enabled: boolean) => void;
-  updateReminderPreferences: (prefs: Partial<SettingsState['reminderPreferences']>) => void;
+  theme: 'system' | 'light' | 'dark';
+  autoSwitch: boolean;
+  accentColor: string;
+  appIcon: string;
+  textSize: TextSizeType;
+
   setLanguage: (lang: string) => void;
+  setTheme: (theme: 'system' | 'light' | 'dark') => void;
+  setAutoSwitch: (autoSwitch: boolean) => void;
+  setAccentColor: (accentColor: string) => void;
+  setAppIcon: (appIcon: string) => void;
+  setTextSize: (textSize: TextSizeType) => void;
+
   logout: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
-  refreshData: () => Promise<void>;
 }
 
-export const useSettingsStore = create<SettingsState>((set, get) => ({
-  theme: 'system',
-  notificationsEnabled: true,
-  reminderPreferences: {
-    dailyMission: true,
-    goalReminder: true,
-    missedMission: true,
-  },
-  language: 'en',
+export const useSettingsStore = create<SettingsState>()(
+  persist(
+    (set) => ({
+      language: 'en',
+      theme: 'dark',
+      autoSwitch: false,
+      accentColor: '#8B3CF7',
+      appIcon: 'default',
+      textSize: 'medium',
 
-  setTheme: (theme) => set({ theme }),
+      setLanguage: (language) => set({ language }),
+      setTheme: (theme) => set({ theme }),
+      setAutoSwitch: (autoSwitch) => set({ autoSwitch }),
+      setAccentColor: (accentColor) => set({ accentColor }),
+      setAppIcon: (appIcon) => set({ appIcon }),
+      setTextSize: (textSize) => set({ textSize }),
 
-  toggleNotifications: (enabled) => set({ notificationsEnabled: enabled }),
-
-  updateReminderPreferences: (prefs) =>
-    set((state) => ({
-      reminderPreferences: { ...state.reminderPreferences, ...prefs },
-    })),
-
-  setLanguage: (language) => set({ language }),
-
-  logout: async () => {
-    // Integration point for Auth service
-    await AsyncStorage.clear();
-  },
-
-  deleteAccount: async () => {
-    // Future GDPR compliance hook
-    await AsyncStorage.clear();
-  },
-
-  refreshData: async () => {
-    // Core synchronization point
-  },
-}));
+      logout: async () => {
+        // Will be connected to Auth store / Session store separately
+      },
+    }),
+    {
+      name: 'real-leveling-settings',
+      storage: createJSONStorage(() => mmkvZustandStorage),
+    },
+  ),
+);

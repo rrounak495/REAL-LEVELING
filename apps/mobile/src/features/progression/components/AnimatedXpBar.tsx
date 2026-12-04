@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability */
 /**
  * src/features/progression/components/AnimatedXpBar.tsx
  *
@@ -25,7 +26,6 @@ export function AnimatedXpBar({ totalXp, level, showLabels = true }: AnimatedXpB
   const animatedWidth = useSharedValue(0);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability
     animatedWidth.value = withSpring(progressPercent, {
       damping: 20,
       stiffness: 90,

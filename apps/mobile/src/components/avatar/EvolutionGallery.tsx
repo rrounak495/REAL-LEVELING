@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable react-hooks/exhaustive-deps */
 /**
  * src/components/avatar/EvolutionGallery.tsx
  *
@@ -20,11 +22,11 @@ import { colors, fontFamily, radius, elevation } from '@theme';
 
 const EVOLUTION_STAGES = [
   { level: 1, name: 'Novice' },
-  { level: 10, name: 'Apprentice' },
+  { level: 10, name: 'Warrior' },
   { level: 25, name: 'Elite' },
-  { level: 50, name: 'Master' },
-  { level: 75, name: 'Legend' },
-  { level: 100, name: 'Mythic' },
+  { level: 50, name: 'Commander' },
+  { level: 75, name: 'Champion' },
+  { level: 100, name: 'Sovereign' },
 ];
 
 interface GalleryThumbnailProps {
@@ -41,41 +43,41 @@ function GalleryThumbnail({ stage, status, gender, isNewlyUnlocked }: GalleryThu
     case 1:
       imageSource =
         gender === 'male'
-          ? require('../../../assets/avatar-assets/male/male level 1.jpg')
-          : require('../../../assets/avatar-assets/female/female level 1.jpg');
+          ? require('../../../assets/avatar-assets/male/male level 1.webp')
+          : require('../../../assets/avatar-assets/female/female level 1.webp');
       break;
     case 10:
       imageSource =
         gender === 'male'
-          ? require('../../../assets/avatar-assets/male/male level 10.jpg')
-          : require('../../../assets/avatar-assets/female/female level 10.jpg');
+          ? require('../../../assets/avatar-assets/male/male level 10.webp')
+          : require('../../../assets/avatar-assets/female/female level 10.webp');
       break;
     case 25:
       imageSource =
         gender === 'male'
-          ? require('../../../assets/avatar-assets/male/male level 25.jpg')
-          : require('../../../assets/avatar-assets/female/female level 25.jpg');
+          ? require('../../../assets/avatar-assets/male/male level 25.webp')
+          : require('../../../assets/avatar-assets/female/female level 25.webp');
       break;
     case 50:
       imageSource =
         gender === 'male'
-          ? require('../../../assets/avatar-assets/male/male level 50.jpg')
-          : require('../../../assets/avatar-assets/female/female level 50.jpg');
+          ? require('../../../assets/avatar-assets/male/male level 50.webp')
+          : require('../../../assets/avatar-assets/female/female level 50.webp');
       break;
     case 75:
       imageSource =
         gender === 'male'
-          ? require('../../../assets/avatar-assets/male/male level 75.jpg')
-          : require('../../../assets/avatar-assets/female/female level 75.jpg');
+          ? require('../../../assets/avatar-assets/male/male level 75.webp')
+          : require('../../../assets/avatar-assets/female/female level 75.webp');
       break;
     case 100:
       imageSource =
         gender === 'male'
-          ? require('../../../assets/avatar-assets/male/male level 100.jpg')
-          : require('../../../assets/avatar-assets/female/female level 100.jpg');
+          ? require('../../../assets/avatar-assets/male/male level 100.webp')
+          : require('../../../assets/avatar-assets/female/female level 100.webp');
       break;
     default:
-      imageSource = require('../../../assets/avatar-assets/male/male level 1.jpg');
+      imageSource = require('../../../assets/avatar-assets/male/male level 1.webp');
   }
 
   const scale = useSharedValue(status === 'current' ? 1.1 : 1);
@@ -121,6 +123,9 @@ function GalleryThumbnail({ stage, status, gender, isNewlyUnlocked }: GalleryThu
     return 'rgba(255,255,255,0.1)';
   };
 
+  const [imageError, setImageError] = useState(false);
+  const fallbackImage = require('../../../assets/avatar-assets/male/male level 1.webp');
+
   return (
     <Animated.View style={[styles.thumbnailContainer, containerStyle]}>
       {/* Glow Layer */}
@@ -129,9 +134,10 @@ function GalleryThumbnail({ stage, status, gender, isNewlyUnlocked }: GalleryThu
       {/* Main Card */}
       <View style={[styles.thumbnailCard, { borderColor: getBorderColor() }]}>
         <Image
-          resizeMode="cover"
-          source={imageSource}
+          resizeMode="contain"
+          source={imageError ? fallbackImage : imageSource}
           style={[styles.thumbnailImage, status === 'locked' && styles.lockedImage]}
+          onError={() => setImageError(true)}
         />
 
         {/* Locked Overlay */}

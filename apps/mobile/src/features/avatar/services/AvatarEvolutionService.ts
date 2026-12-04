@@ -68,6 +68,7 @@ export class AvatarEvolutionService {
       });
 
       // We can also trigger individual toasts for the items
+      // eslint-disable-next-line unused-imports/no-unused-vars
       for (const item of newlyUnlockedItems) {
         // Here we could enqueue smaller toasts, but we'll manage that in the Avatar store
       }

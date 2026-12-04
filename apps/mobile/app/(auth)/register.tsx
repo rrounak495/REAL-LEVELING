@@ -16,62 +16,28 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Button } from '@/components/ui/Button';
 import { AppTextInput } from '@/components/ui/TextInput';
 import { GlassCard } from '@/components/ui/GlassCard';
-import { OAuthButton } from '@/components/ui/OAuthButton';
 import { useRegister } from '@/features/auth/hooks/useRegister';
 import { useAuthStore } from '@/store/auth.store';
+import { authService } from '@/features/auth/services';
 import { colors, fontFamily } from '@theme';
 
 export default function RegisterScreen() {
-  const { form, submit, isLoading, serverError, isSuccess } = useRegister();
+  const { form, submit, isLoading, serverError } = useRegister();
   const {
     handleSubmit,
     watch,
     setValue,
     formState: { errors },
   } = form;
+  // eslint-disable-next-line unused-imports/no-unused-vars
   const setSession = useAuthStore((s) => s.setSession);
 
-  const handleDevBypass = () => {
-    setSession({
-      access_token: 'dev-token',
-      refresh_token: 'dev-token',
-      expires_in: 3600,
-      expires_at: Math.floor(Date.now() / 1000) + 3600,
-      token_type: 'bearer',
-      user: {
-        id: '12345678-1234-1234-1234-123456789012',
-        app_metadata: {},
-        user_metadata: {},
-        aud: 'authenticated',
-        created_at: new Date().toISOString(),
-        email: 'testhunter@real-leveling.dev',
-      },
-    } as any);
+  const handleDevBypass = async () => {
+    const { error } = await authService.signInAnonymously();
+    if (error) {
+      Alert.alert('Bypass Error', error.message);
+    }
   };
-
-  if (isSuccess) {
-    return (
-      <ScreenContainer>
-        <View style={styles.successContainer}>
-          <Text style={styles.successEmoji}>📬</Text>
-          <Text style={styles.successTitle}>Check Your Email</Text>
-          <Text style={styles.successBody}>
-            We sent a confirmation link to{'\n'}
-            <Text style={styles.successEmail}>{watch('email')}</Text>
-            {'\n\n'}Open the link to activate your account, then sign in.
-          </Text>
-          <Button
-            size="lg"
-            style={styles.successBtn}
-            variant="primary"
-            onPress={() => router.replace('/(auth)/login')}
-          >
-            Go to Sign In
-          </Button>
-        </View>
-      </ScreenContainer>
-    );
-  }
 
   return (
     <ScreenContainer>
@@ -102,6 +68,7 @@ export default function RegisterScreen() {
             <Animated.View entering={FadeInDown.delay(100)}>
               <AppTextInput
                 errorMessage={errors.email?.message}
+                floatingLabel={false}
                 keyboardType="email-address"
                 label="Email"
                 returnKeyType="next"
@@ -117,6 +84,7 @@ export default function RegisterScreen() {
               <AppTextInput
                 isPassword
                 errorMessage={errors.password?.message}
+                floatingLabel={false}
                 label="Password"
                 returnKeyType="next"
                 testID="register-password-input"
@@ -131,6 +99,7 @@ export default function RegisterScreen() {
               <AppTextInput
                 isPassword
                 errorMessage={errors.confirmPassword?.message}
+                floatingLabel={false}
                 label="Confirm Password"
                 returnKeyType="done"
                 testID="register-confirm-input"
@@ -153,33 +122,21 @@ export default function RegisterScreen() {
               </Button>
             </Animated.View>
 
-            <Animated.View entering={FadeInDown.delay(500)}>
-              <Button
-                size="lg"
-                style={{ marginTop: 12, backgroundColor: colors.semantic.success }}
-                onPress={handleDevBypass}
-              >
-                Bypass Login (Dev)
-              </Button>
-            </Animated.View>
+            {__DEV__ && process.env.EXPO_PUBLIC_ENABLE_DEV_BYPASS === 'true' && (
+              <Animated.View entering={FadeInDown.delay(500)}>
+                <Button
+                  size="lg"
+                  style={{ marginTop: 12, backgroundColor: colors.semantic.success }}
+                  onPress={handleDevBypass}
+                >
+                  Bypass Login (Dev)
+                </Button>
+              </Animated.View>
+            )}
           </GlassCard>
 
           {/* OAuth */}
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or continue with</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <OAuthButton
-            provider="google"
-            onPress={() => {
-              Alert.alert(
-                'Coming Soon',
-                'Google Sign-In will be available in a future update. Please create an account with email for now.',
-              );
-            }}
-          />
+          {/* OAuth options removed for V1 until implemented */}
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>Already have an account? </Text>
@@ -264,35 +221,5 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.inter.regular,
     fontSize: 14,
     color: colors.text.secondary,
-  },
-  // Success state
-  successContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-    gap: 16,
-  },
-  successEmoji: { fontSize: 64 },
-  successTitle: {
-    fontFamily: fontFamily.rajdhani.bold,
-    fontSize: 32,
-    color: colors.text.primary,
-    textAlign: 'center',
-  },
-  successBody: {
-    fontFamily: fontFamily.inter.regular,
-    fontSize: 15,
-    color: colors.text.secondary,
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-  successEmail: {
-    color: colors.purple[300],
-    fontFamily: fontFamily.inter.semiBold,
-  },
-  successBtn: {
-    marginTop: 8,
-    width: '100%',
   },
 });

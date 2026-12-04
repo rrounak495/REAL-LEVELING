@@ -4,6 +4,5 @@ export * from './DailyChestService';
 export * from './ComebackService';
 export * from './ProgressionTeaserService';
 export * from './PersonalRecordService';
-export * from './RivalService';
 export * from './SystemMomentService';
 export * from './BossBattleService';

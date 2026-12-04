@@ -82,6 +82,43 @@ export class ProfileRepository implements IProfileRepository {
     }
   }
 
+  async getFriendPrivacy(userId: string): Promise<Result<boolean>> {
+    try {
+      const { data, error } = await this.supabase
+        .from('profiles')
+        .select('hide_profile_from_friends')
+        .eq('id', userId)
+        .single();
+
+      if (error) return { success: false, error: new DatabaseError(error.message, error) };
+      return { success: true, data: Boolean(data?.hide_profile_from_friends) };
+    } catch (e: unknown) {
+      return {
+        success: false,
+        error: new DatabaseError(e instanceof Error ? e.message : 'Unknown database error', e),
+      };
+    }
+  }
+
+  async updateFriendPrivacy(userId: string, hide: boolean): Promise<Result<boolean>> {
+    try {
+      const { data, error } = await this.supabase
+        .from('profiles')
+        .update({ hide_profile_from_friends: hide })
+        .eq('id', userId)
+        .select('hide_profile_from_friends')
+        .single();
+
+      if (error) return { success: false, error: new DatabaseError(error.message, error) };
+      return { success: true, data: Boolean(data?.hide_profile_from_friends) };
+    } catch (e: unknown) {
+      return {
+        success: false,
+        error: new DatabaseError(e instanceof Error ? e.message : 'Unknown database error', e),
+      };
+    }
+  }
+
   async getUserSettings(userId: string): Promise<Result<UserSettings>> {
     try {
       const { data, error } = await this.supabase

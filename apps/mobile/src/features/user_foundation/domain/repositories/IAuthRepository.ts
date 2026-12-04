@@ -1,14 +1,14 @@
-import { type AuthSession } from '../models/AuthSession';
-
 /**
  * src/features/user_foundation/domain/repositories/IAuthRepository.ts
+ *
+ * Domain contract for authentication operations.
+ * The active auth logic lives in auth.store.ts and the auth feature's services.
+ * This interface exists to satisfy the Clean Architecture DI layer in RepositoryProvider.
  */
-export interface IAuthRepository {
-  signIn(email: string, password?: string): Promise<AuthSession>;
-  signUp(email: string, password?: string): Promise<AuthSession>;
-  signOut(): Promise<void>;
-  refreshSession(): Promise<AuthSession | null>;
+import type { Session, User } from '@supabase/supabase-js';
 
-  /** Subscribes to backend auth events (e.g. Supabase onAuthStateChange) */
-  onSessionChange(callback: (session: AuthSession | null) => void): { unsubscribe: () => void };
+export interface IAuthRepository {
+  getSession(): Promise<Session | null>;
+  getUser(): Promise<User | null>;
+  signOut(): Promise<void>;
 }

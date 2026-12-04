@@ -1,30 +1,19 @@
 /**
  * theme/colors.ts — Real Leveling Design System
  *
- * Single source of truth for ALL color values.
+ * Single source of truth for ALL color values in Dark and Light modes.
  * These are the TypeScript-typed counterparts of tailwind.config.js colors.
  *
- * Usage in StyleSheet (when className is not an option):
- *   import { colors } from '@theme';
- *   style={{ backgroundColor: colors.bg.surface }}
- *
- * Usage in NativeWind:
- *   className="bg-bg-surface text-purple-500"
+ * Usage with hook:
+ *   const { colors, isLight } = useTheme();
+ *   style={{ backgroundColor: colors.bg.surface, color: colors.text.primary }}
  *
  * All values use `as const` to enable literal type inference.
  */
-export const colors = {
-  // ── Background / Void ──────────────────────────────────────────────────
-  bg: {
-    void: '#03030A',
-    base: '#08080F',
-    surface: '#0E0E1C',
-    elevated: '#141428',
-    overlay: '#1C1C38',
-    scrim: 'rgba(3, 3, 10, 0.85)',
-  },
 
-  // ── Neon Purple — Primary Brand ────────────────────────────────────────
+// ── Shared Brand Accents (Constant across Dark & Light) ─────────────────────
+const sharedBrandColors = {
+  // ── Neon Purple — Primary Brand ──────────────────────────────────────────
   purple: {
     950: '#0D0320',
     900: '#160538',
@@ -38,7 +27,7 @@ export const colors = {
     neon: '#C800FF',
   },
 
-  // ── Neon Blue — Secondary Brand ────────────────────────────────────────
+  // ── Neon Blue — Secondary Brand ──────────────────────────────────────────
   blue: {
     900: '#060920',
     800: '#0D1640',
@@ -50,12 +39,12 @@ export const colors = {
     neon: '#00B4FF',
   },
 
-  // ── Accent Colors ──────────────────────────────────────────────────────
+  // ── Cyan Accent ──────────────────────────────────────────────────────────
   cyan: {
     neon: '#00FFFF',
   },
 
-  // ── Stat Colors — One per player stat ─────────────────────────────────
+  // ── Stat Colors — One per player stat ───────────────────────────────────
   stat: {
     str: '#FF4444',
     strNeon: '#FF6B6B',
@@ -69,7 +58,7 @@ export const colors = {
     chaNeon: '#FF9FDB',
   },
 
-  // ── Semantic Colors ────────────────────────────────────────────────────
+  // ── Semantic Colors ──────────────────────────────────────────────────────
   semantic: {
     success: '#10B981',
     successNeon: '#00FF88',
@@ -83,7 +72,7 @@ export const colors = {
     legendaryNeon: '#FF8C00',
   },
 
-  // ── Gold / Luxury ──────────────────────────────────────────────────────
+  // ── Gold / Luxury ────────────────────────────────────────────────────────
   gold: {
     700: '#78350F',
     600: '#92400E',
@@ -92,21 +81,96 @@ export const colors = {
     300: '#FDE68A',
     neon: '#FFD700',
   },
+} as const;
 
-  // ── Text ───────────────────────────────────────────────────────────────
+// ── Dark Theme Color Palette ────────────────────────────────────────────────
+export const darkThemeColors = {
+  ...sharedBrandColors,
+
+  // ── Background / Void ────────────────────────────────────────────────────
+  bg: {
+    void: '#060713',
+    base: '#08080F',
+    surface: '#0E0E1C',
+    elevated: '#141428',
+    overlay: '#1C1C38',
+    scrim: 'rgba(3, 3, 10, 0.85)',
+    card: '#0E0E1C',
+    cardSecondary: '#13111C',
+    input: '#141428',
+    glass: 'rgba(14, 14, 28, 0.75)',
+  },
+
+  // ── Border Tokens ────────────────────────────────────────────────────────
+  border: {
+    subtle: 'rgba(255, 255, 255, 0.08)',
+    medium: 'rgba(139, 60, 247, 0.25)',
+    active: '#8B5CF6',
+    strong: 'rgba(255, 255, 255, 0.15)',
+  },
+
+  // ── Text Tokens ──────────────────────────────────────────────────────────
   text: {
     primary: '#F4F4FF',
     secondary: '#9CA3C8',
-    muted: '#4B5280',
+    muted: '#64748B',
+    disabled: '#475569',
     inverse: '#08080F',
     neonPurple: '#C084FC',
     neonBlue: '#93AAF8',
     gold: '#FCD34D',
   },
-} as const;
 
-// ── Derived Types ──────────────────────────────────────────────────────────
-// These allow you to do: function foo(color: BgColorToken) {}
+  isDark: true,
+  isLight: false,
+};
+
+// ── Light Theme Color Palette ───────────────────────────────────────────────
+export const lightThemeColors = {
+  ...sharedBrandColors,
+
+  // ── Background / Void ────────────────────────────────────────────────────
+  bg: {
+    void: '#F6F7FB',
+    base: '#F6F7FB',
+    surface: '#FFFFFF',
+    elevated: '#FFFFFF',
+    overlay: '#EDE9FE',
+    scrim: 'rgba(15, 23, 42, 0.5)',
+    card: '#FFFFFF',
+    cardSecondary: '#F1F5F9',
+    input: '#F1F5F9',
+    glass: 'rgba(255, 255, 255, 0.95)',
+  },
+
+  // ── Border Tokens ────────────────────────────────────────────────────────
+  border: {
+    subtle: '#E2E6EF',
+    medium: '#E2E6EF',
+    active: '#7138D4',
+    strong: '#CBD5E1',
+  },
+
+  // ── Text Tokens ──────────────────────────────────────────────────────────
+  text: {
+    primary: '#172033',
+    secondary: '#536174',
+    muted: '#78869A',
+    disabled: '#9AA4B2',
+    inverse: '#F4F4FF',
+    neonPurple: '#7138D4',
+    neonBlue: '#3B5BF6',
+    gold: '#D97706',
+  },
+
+  isDark: false,
+  isLight: true,
+};
+
+// Default export for backward compatibility
+export const colors = darkThemeColors;
+
+export type ThemeColors = typeof darkThemeColors;
 export type ColorTokens = typeof colors;
 export type BgColorToken = (typeof colors.bg)[keyof typeof colors.bg];
 export type PurpleToken = (typeof colors.purple)[keyof typeof colors.purple];

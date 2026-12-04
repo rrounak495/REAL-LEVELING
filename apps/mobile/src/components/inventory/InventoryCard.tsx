@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable react-hooks/exhaustive-deps */
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
@@ -9,7 +11,6 @@ import Animated, {
   withRepeat,
   withSequence,
 } from 'react-native-reanimated';
-// import { Lock, CheckCircle2 } from 'lucide-react-native'; // Native SVG crash
 
 interface InventoryCardProps {
   item: InventoryItem;

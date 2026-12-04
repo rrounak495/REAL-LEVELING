@@ -7,13 +7,14 @@
  */
 import React, { memo } from 'react';
 import { View, Text, Modal, Pressable, StyleSheet } from 'react-native';
-import Animated, { FadeIn, FadeOut, FadeInDown, SlideOutDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Button } from '@/components/ui/Button';
-import { colors, fontFamily, radius, spacing } from '@theme';
+import { colors, fontFamily, radius, spacing, useTheme } from '@theme';
 
 interface DeleteConfirmDialogProps {
   visible: boolean;
   taskTitle: string;
+  isDeleting?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -21,37 +22,56 @@ interface DeleteConfirmDialogProps {
 export const DeleteConfirmDialog = memo(function DeleteConfirmDialog({
   visible,
   taskTitle,
+  isDeleting = false,
   onCancel,
   onConfirm,
 }: DeleteConfirmDialogProps) {
+  const { isLight } = useTheme();
   if (!visible) return null;
 
   return (
-    <Modal transparent animationType="none" visible={visible} onRequestClose={onCancel}>
-      <Animated.View
-        entering={FadeIn.duration(200)}
-        exiting={FadeOut.duration(150)}
-        style={styles.overlay}
-      >
-        <Pressable style={styles.backdrop} onPress={onCancel} />
+    <Modal
+      statusBarTranslucent
+      transparent
+      animationType="fade"
+      visible={visible}
+      onRequestClose={() => {
+        if (!isDeleting) onCancel();
+      }}
+    >
+      <Animated.View entering={FadeIn.duration(180)} style={styles.overlay}>
+        <Pressable disabled={isDeleting} style={styles.backdrop} onPress={onCancel} />
         <Animated.View
           entering={FadeInDown.springify().damping(20).stiffness(150)}
-          exiting={SlideOutDown}
-          style={styles.dialog}
+          style={[styles.dialog, isLight && { backgroundColor: '#FFFFFF', borderColor: '#FECACA' }]}
         >
           <View style={styles.iconContainer}>
             <Text style={styles.icon}>⚠️</Text>
           </View>
-          <Text style={styles.title}>Delete Task</Text>
-          <Text style={styles.message}>
-            Are you sure you want to delete <Text style={styles.taskName}>"{taskTitle}"</Text>? This
-            action cannot be undone.
+          <Text style={[styles.title, isLight && { color: '#172033' }]}>Delete Task</Text>
+          <Text style={[styles.message, isLight && { color: '#536174' }]}>
+            Are you sure you want to delete{' '}
+            <Text style={[styles.taskName, isLight && { color: '#172033' }]}>"{taskTitle}"</Text>?
+            This action cannot be undone.
           </Text>
           <View style={styles.actions}>
-            <Button size="md" style={styles.cancelBtn} variant="secondary" onPress={onCancel}>
+            <Button
+              disabled={isDeleting}
+              size="md"
+              style={styles.cancelBtn}
+              variant="secondary"
+              onPress={onCancel}
+            >
               Cancel
             </Button>
-            <Button size="md" style={styles.deleteBtn} variant="danger" onPress={onConfirm}>
+            <Button
+              disabled={isDeleting}
+              isLoading={isDeleting}
+              size="md"
+              style={styles.deleteBtn}
+              variant="danger"
+              onPress={onConfirm}
+            >
               Delete
             </Button>
           </View>

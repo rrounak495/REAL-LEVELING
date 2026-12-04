@@ -9,7 +9,7 @@
 import React, { memo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { colors, fontFamily, radius, spacing } from '@theme';
+import { colors, fontFamily, radius, spacing, useTheme } from '@theme';
 
 export interface CompulsoryMissionData {
   id: string;
@@ -35,6 +35,7 @@ export const CompulsoryMissionCard = memo(function CompulsoryMissionCard({
   mission,
   onToggle,
 }: CompulsoryMissionCardProps) {
+  const { isLight } = useTheme();
   const isCompleted = mission.isCompleted ?? false;
   const isGym = mission.id === 'foundation_gym' || mission.id === 'comp_gym';
   const [isExpanded, setIsExpanded] = useState(false);
@@ -58,6 +59,7 @@ export const CompulsoryMissionCard = memo(function CompulsoryMissionCard({
       accessibilityLabel={`Compulsory mission: ${mission.title}. ${mission.xp} XP. ${mission.statLabel} stat.`}
       style={[
         styles.card,
+        isLight && { backgroundColor: '#FFFFFF' },
         { borderColor: mission.borderColor },
         isCompleted && styles.completedCard,
       ]}
@@ -80,17 +82,30 @@ export const CompulsoryMissionCard = memo(function CompulsoryMissionCard({
 
         {/* Content */}
         <View style={styles.content}>
-          <Text numberOfLines={1} style={[styles.title, isCompleted && styles.completedText]}>
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.title,
+              isLight && { color: '#172033' },
+              isCompleted && styles.completedText,
+            ]}
+          >
             {mission.title}
           </Text>
-          <Text numberOfLines={2} style={styles.description}>
+          <Text numberOfLines={2} style={[styles.description, isLight && { color: '#536174' }]}>
             {mission.description}
           </Text>
 
           {/* Reward chips */}
           <View style={styles.chipRow}>
-            <View style={styles.xpChip}>
-              <Text style={[styles.xpText, isCompleted && styles.completedXpText]}>
+            <View style={[styles.xpChip, isLight && { backgroundColor: '#FAF5FF' }]}>
+              <Text
+                style={[
+                  styles.xpText,
+                  isLight && { color: '#7138D4' },
+                  isCompleted && styles.completedXpText,
+                ]}
+              >
                 +{mission.xp} XP
               </Text>
             </View>
@@ -105,9 +120,13 @@ export const CompulsoryMissionCard = memo(function CompulsoryMissionCard({
 
       {/* Expandable Gym Content */}
       {isGym && (
-        <Animated.View style={[styles.expandedContent, expandAnim]}>
+        <Animated.View
+          style={[styles.expandedContent, expandAnim, isLight && { borderTopColor: '#E2E6EF' }]}
+        >
           <View style={styles.expandedHeader}>
-            <Text style={styles.difficultyLabel}>DIFFICULTY:</Text>
+            <Text style={[styles.difficultyLabel, isLight && { color: '#78869A' }]}>
+              DIFFICULTY:
+            </Text>
             <Text style={styles.difficultyValue}>{mission.difficulty || 'BEGINNER'}</Text>
           </View>
 
@@ -115,10 +134,18 @@ export const CompulsoryMissionCard = memo(function CompulsoryMissionCard({
             {mission.metadata?.tasks?.map((task: any, index: number) => (
               <View key={index} style={styles.subtaskRow}>
                 <View style={styles.subtaskDot} />
-                <Text style={styles.subtaskName}>{task.name}</Text>
-                <View style={styles.subtaskDottedLine} />
-                <Text style={styles.subtaskReps}>{task.reps}</Text>
-                <Text style={styles.subtaskXp}>+{task.xp}XP</Text>
+                <Text style={[styles.subtaskName, isLight && { color: '#172033' }]}>
+                  {task.name}
+                </Text>
+                <View
+                  style={[styles.subtaskDottedLine, isLight && { borderBottomColor: '#E2E6EF' }]}
+                />
+                <Text style={[styles.subtaskReps, isLight && { color: '#536174' }]}>
+                  {task.reps}
+                </Text>
+                <Text style={[styles.subtaskXp, isLight && { color: '#7138D4' }]}>
+                  +{task.xp}XP
+                </Text>
               </View>
             ))}
 

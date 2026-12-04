@@ -23,7 +23,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
-      <Tabs.Screen name="feed" options={{ title: 'Feed' }} />
+      <Tabs.Screen name="feed" options={{ title: 'AI Coach' }} />
       <Tabs.Screen name="ranks" options={{ title: 'Ranks' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>

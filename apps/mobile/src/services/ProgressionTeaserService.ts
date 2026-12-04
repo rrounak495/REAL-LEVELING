@@ -1,5 +1,3 @@
-import { getXpRequiredForNextLevel } from '@/store/progression.store';
-
 export interface TeaserInfo {
   type: 'level' | 'evolution' | 'feature';
   title: string;
@@ -8,11 +6,10 @@ export interface TeaserInfo {
 }
 
 export class ProgressionTeaserService {
-  static getNearestUnlock(currentLevel: number, currentXp: number): TeaserInfo | null {
+  static getNearestUnlock(currentLevel: number): TeaserInfo | null {
     // 1. Check for nearest Evolution
     const nextEvoLevel = [10, 25, 50, 75, 100].find((l) => l > currentLevel);
     if (nextEvoLevel && nextEvoLevel - currentLevel <= 5) {
-      const xpNeeded = getXpRequiredForNextLevel(currentLevel); // rough estimate
       return {
         type: 'evolution',
         title: `Avatar Evolution at Lvl ${nextEvoLevel}`,

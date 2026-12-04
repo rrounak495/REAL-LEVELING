@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /**
  * TaskTabs.tsx — Premium Segmented Tab Control
  *
@@ -9,7 +10,7 @@ import React, { memo, useState, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring, useSharedValue } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { colors, fontFamily, radius } from '@theme';
+import { colors, fontFamily, radius, useTheme } from '@theme';
 
 export type TaskTabKey = 'mytasks' | 'completed';
 
@@ -24,6 +25,7 @@ const TABS: { key: TaskTabKey; label: string }[] = [
 ];
 
 export const TaskTabs = memo(function TaskTabs({ activeTab, onTabChange }: TaskTabsProps) {
+  const { isLight } = useTheme();
   const [containerWidth, setContainerWidth] = useState(0);
   const indicatorPosition = useSharedValue(0);
 
@@ -58,9 +60,16 @@ export const TaskTabs = memo(function TaskTabs({ activeTab, onTabChange }: TaskT
   };
 
   return (
-    <View style={styles.container} onLayout={handleLayout}>
+    <View
+      style={[styles.container, isLight && { backgroundColor: '#E2E6EF', borderColor: '#CBD5E1' }]}
+      onLayout={handleLayout}
+    >
       {/* Animated Sliding Indicator */}
-      {containerWidth > 0 && <Animated.View style={[styles.indicator, indicatorStyle]} />}
+      {containerWidth > 0 && (
+        <Animated.View
+          style={[styles.indicator, indicatorStyle, isLight && { backgroundColor: '#7138D4' }]}
+        />
+      )}
 
       {TABS.map((tab) => {
         const isActive = activeTab === tab.key;
@@ -72,7 +81,15 @@ export const TaskTabs = memo(function TaskTabs({ activeTab, onTabChange }: TaskT
             style={styles.tab}
             onPress={() => handlePress(tab.key)}
           >
-            <Text style={[styles.tabText, isActive && styles.activeTabText]}>{tab.label}</Text>
+            <Text
+              style={[
+                styles.tabText,
+                isLight && !isActive && { color: '#536174' },
+                isActive && styles.activeTabText,
+              ]}
+            >
+              {tab.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -116,6 +133,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.text.muted,
     letterSpacing: 0.2,
+    includeFontPadding: false,
   },
   activeTabText: {
     color: '#FFFFFF',

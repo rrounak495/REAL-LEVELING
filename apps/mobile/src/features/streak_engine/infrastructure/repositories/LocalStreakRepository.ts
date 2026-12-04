@@ -15,9 +15,24 @@ export class LocalStreakRepository implements IStreakRepository {
     await AsyncStorage.setItem('@real_leveling_streak', JSON.stringify(parsed));
   }
 
-  async getMomentum(userId: string): Promise<any | null> {
+  async getMomentum(_userId: string): Promise<any | null> {
     return null;
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async saveMomentum(momentum: any): Promise<void> {}
+
+  async recordActivity(_userId: string): Promise<any> {
+    return {};
+  }
+  async recoverStreak(_userId: string): Promise<any> {
+    return {};
+  }
+  async forfeitStreak(_userId: string): Promise<any> {
+    return {};
+  }
+
+  async getCompletedDates(_userId: string): Promise<string[]> {
+    return [];
+  }
 }

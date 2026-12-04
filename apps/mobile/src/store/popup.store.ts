@@ -37,7 +37,7 @@ interface PopupState {
 
 let nextId = 0;
 
-export const usePopupStore = create<PopupState>((set, get) => ({
+export const usePopupStore = create<PopupState>((set) => ({
   queue: [],
   isDisplaying: false,
 

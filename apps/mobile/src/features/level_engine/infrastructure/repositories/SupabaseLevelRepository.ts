@@ -15,7 +15,7 @@ export class SupabaseLevelRepository implements ILevelRepository {
   async getLevelDefinition(levelNumber: number): Promise<LevelEntity | null> {
     try {
       const { data, error } = await this.supabase
-        .from('player_levels')
+        .from('progression_levels')
         .select('*')
         .eq('level', levelNumber)
         .single();
@@ -25,9 +25,8 @@ export class SupabaseLevelRepository implements ILevelRepository {
 
       return {
         levelNumber: data.level,
-        title: data.title,
-        xpRequired: data.xp_required,
-        ...(data.description ? { description: data.description } : {}),
+        title: `Level ${data.level}`,
+        xpRequired: (data as any).required_total_xp || (data as any).xp_required || 0,
         rewards: [],
         unlockRules: [],
       };
@@ -39,7 +38,7 @@ export class SupabaseLevelRepository implements ILevelRepository {
   async getAllLevelDefinitions(): Promise<LevelEntity[]> {
     try {
       const { data, error } = await this.supabase
-        .from('player_levels')
+        .from('progression_levels')
         .select('*')
         .order('level', { ascending: true });
 
@@ -47,9 +46,8 @@ export class SupabaseLevelRepository implements ILevelRepository {
 
       return (data || []).map((row) => ({
         levelNumber: row.level,
-        title: row.title,
-        xpRequired: row.xp_required,
-        ...(row.description ? { description: row.description } : {}),
+        title: `Level ${row.level}`,
+        xpRequired: (row as any).required_total_xp || (row as any).xp_required || 0,
         rewards: [],
         unlockRules: [],
       }));
@@ -61,21 +59,21 @@ export class SupabaseLevelRepository implements ILevelRepository {
   async getUserProgress(userId: string): Promise<LevelProgress | null> {
     try {
       const { data, error } = await this.supabase
-        .from('profiles')
-        .select('level, xp')
+        .from('user_progression')
+        .select('current_level, total_xp')
         .eq('id', userId)
         .single();
 
       if (error && error.code !== 'PGRST116') throw error;
       if (!data) return null;
 
-      const xpReq = Math.pow(data.level, 1.5) * 100;
+      const xpReq = Math.pow(data.current_level, 1.5) * 100;
 
       return {
         userId,
-        currentLevel: data.level,
-        currentXp: data.xp,
-        totalLifetimeXp: data.xp,
+        currentLevel: data.current_level,
+        currentXp: data.total_xp,
+        totalLifetimeXp: data.total_xp,
         xpRequiredForNext: xpReq,
         isMaxLevel: false,
       };
@@ -84,19 +82,10 @@ export class SupabaseLevelRepository implements ILevelRepository {
     }
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async saveUserProgress(progress: LevelProgress): Promise<void> {
-    try {
-      const { error } = await this.supabase
-        .from('profiles')
-        .update({
-          level: progress.currentLevel,
-          xp: progress.currentXp,
-        })
-        .eq('id', progress.userId);
-
-      if (error) throw error;
-    } catch (error) {
-      throw mapError(error, 'Failed to save user level progress');
-    }
+    // Deprecated: Do not write XP from the client.
+    // Use ProgressionService.grantXp() RPC instead for authoritative updates.
+    console.warn('[SupabaseLevelRepository] saveUserProgress is deprecated and disabled.');
   }
 }

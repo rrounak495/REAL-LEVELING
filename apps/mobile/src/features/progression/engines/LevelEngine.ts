@@ -18,53 +18,67 @@ export class LevelEngine {
   private static readonly EXPONENT = 1.5;
 
   /**
-   * Maximum level supported (though the math scales infinitely, we can cap it if needed).
+   * Maximum level supported (supports full progression up to and beyond R8 LEGEND 151+).
    */
-  public static readonly MAX_LEVEL = 100;
+  public static readonly MAX_LEVEL = 200;
 
   /**
    * Calculates the TOTAL cumulative XP required to reach a specific level.
-   * Total XP = BaseXP * (Level - 1) ^ Exponent
+   * Formula: xpThresholdForLevel(level) = 100 * (level - 1) + 10 * (level - 1) * (level - 2)
+   * Level 1 begins at 0 XP.
    */
   static calculateTotalXpRequiredForLevel(level: number): number {
-    if (level <= 1) return 0;
-    // We calculate total XP from start to this level
-    // A simple formula for cumulative XP threshold:
-    return Math.floor(this.BASE_XP * Math.pow(level - 1, this.EXPONENT));
+    if (typeof level !== 'number' || isNaN(level) || level <= 1) return 0;
+    const n = Math.floor(level);
+    return 100 * (n - 1) + 10 * (n - 1) * (n - 2);
   }
 
   /**
-   * Determines the current level based on the total accumulated XP.
+   * Determines the current level based on total accumulated lifetime XP.
+   * Closed-form inverse: n = floor((-7 + sqrt(81 + 0.4 * totalXp)) / 2)
    */
   static calculateLevelFromXp(totalXp: number): number {
-    if (totalXp < 0) return 1;
-    if (totalXp === 0) return 1;
+    if (typeof totalXp !== 'number' || isNaN(totalXp) || totalXp <= 0) return 1;
+    if (!isFinite(totalXp)) return this.MAX_LEVEL;
 
-    // Inverse of the total XP formula:
-    // Level = (TotalXP / BaseXP) ^ (1 / Exponent) + 1
-    const rawLevel = Math.pow(totalXp / this.BASE_XP, 1 / this.EXPONENT) + 1;
-    return Math.floor(rawLevel);
+    const rawLevel = Math.floor((-7 + Math.sqrt(81 + 0.4 * totalXp)) / 2);
+    let level = Math.max(1, rawLevel);
+
+    // Boundary verification to ensure floating-point precision guarantees
+    while (level > 1 && this.calculateTotalXpRequiredForLevel(level) > totalXp) {
+      level--;
+    }
+    while (this.calculateTotalXpRequiredForLevel(level + 1) <= totalXp) {
+      level++;
+    }
+
+    return level;
   }
 
   /**
-   * Returns how much XP is needed for the CURRENT level up.
-   * (Difference between XP threshold for Next Level and XP threshold for Current Level)
+   * Returns how much XP is needed to advance from the current level to next level.
+   * XP to advance from level L: 100 + 20 * (L - 1)
    */
   static calculateXpForNextLevel(currentLevel: number): number {
-    const currentThreshold = this.calculateTotalXpRequiredForLevel(currentLevel);
-    const nextThreshold = this.calculateTotalXpRequiredForLevel(currentLevel + 1);
-    return nextThreshold - currentThreshold;
+    if (typeof currentLevel !== 'number' || isNaN(currentLevel) || currentLevel < 1) {
+      currentLevel = 1;
+    }
+    const n = Math.floor(currentLevel);
+    return 100 + 20 * (n - 1);
   }
 
   /**
    * Returns the progress towards the next level as a percentage (0.0 to 1.0).
    */
   static calculateProgressPercentage(totalXp: number, currentLevel: number): number {
-    const currentLevelTotalXp = this.calculateTotalXpRequiredForLevel(currentLevel);
-    const nextLevelTotalXp = this.calculateTotalXpRequiredForLevel(currentLevel + 1);
+    if (typeof totalXp !== 'number' || isNaN(totalXp) || totalXp <= 0) return 0;
+    if (typeof currentLevel !== 'number' || isNaN(currentLevel) || currentLevel < 1) {
+      currentLevel = 1;
+    }
 
+    const currentLevelTotalXp = this.calculateTotalXpRequiredForLevel(currentLevel);
+    const xpNeededForNext = this.calculateXpForNextLevel(currentLevel);
     const xpIntoLevel = totalXp - currentLevelTotalXp;
-    const xpNeededForNext = nextLevelTotalXp - currentLevelTotalXp;
 
     if (xpNeededForNext <= 0) return 1;
     return Math.max(0, Math.min(1, xpIntoLevel / xpNeededForNext));

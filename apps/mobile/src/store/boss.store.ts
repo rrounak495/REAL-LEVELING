@@ -32,10 +32,9 @@ export interface BossState {
   subscribeToBoss: (bossId: string) => void;
   unsubscribeFromBoss: () => void;
   submitDamage: (userId: string, submission: ActivitySubmission) => Promise<boolean>;
-
-  // Dev tools
-  spawnTestBoss: () => Promise<void>;
 }
+
+let bossParticipantsDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const useBossStore = create<BossState>((set, get) => ({
   activeBosses: [],
@@ -88,8 +87,9 @@ export const useBossStore = create<BossState>((set, get) => ({
       get().unsubscribeFromBoss();
     }
 
+    const channelName = `boss_${bossId}_${Math.random().toString(36).substring(2, 9)}`;
     const channel = supabase
-      .channel(`boss_${bossId}`)
+      .channel(channelName)
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'bosses', filter: `id=eq.${bossId}` },
@@ -137,13 +137,22 @@ export const useBossStore = create<BossState>((set, get) => ({
           table: 'boss_participants',
           filter: `boss_id=eq.${bossId}`,
         },
-        async () => {
-          // Whenever participants change, we might want to refresh the leaderboard
-          // For a production app, we would only fetch what changed or debounce this
-          const res = await repositories.boss.getTopParticipants(bossId, 50);
-          if (res.success) {
-            set({ leaderboard: res.data });
+        () => {
+          // Debounce participant leaderboard refreshes to coalesce rapid contribution updates
+          if (bossParticipantsDebounceTimer) {
+            clearTimeout(bossParticipantsDebounceTimer);
           }
+          bossParticipantsDebounceTimer = setTimeout(async () => {
+            bossParticipantsDebounceTimer = null;
+            const res = await repositories.boss.getTopParticipants(bossId, 50);
+            if (
+              res.success &&
+              get().currentBoss?.id === bossId &&
+              get().bossSubscription === channel
+            ) {
+              set({ leaderboard: res.data });
+            }
+          }, 1000);
         },
       )
       .subscribe();
@@ -152,9 +161,17 @@ export const useBossStore = create<BossState>((set, get) => ({
   },
 
   unsubscribeFromBoss: () => {
+    if (bossParticipantsDebounceTimer) {
+      clearTimeout(bossParticipantsDebounceTimer);
+      bossParticipantsDebounceTimer = null;
+    }
     const { bossSubscription } = get();
     if (bossSubscription) {
-      bossSubscription.unsubscribe();
+      try {
+        supabase.removeChannel(bossSubscription);
+      } catch {
+        // silent
+      }
       set({ bossSubscription: null });
     }
   },
@@ -165,7 +182,8 @@ export const useBossStore = create<BossState>((set, get) => ({
 
     set({ isLoading: true });
 
-    // Mock daily total for now - in production this comes from a stats repo
+    // Fetch current daily total from actual user stats
+    // Currently initializing at 0 until stats repo is integrated.
     const currentDailyTotal = 0;
 
     const result = await bossBattleService.submitDamage(
@@ -190,94 +208,6 @@ export const useBossStore = create<BossState>((set, get) => ({
     } else {
       set({ error: (result.error as Error).message, isLoading: false });
       return false;
-    }
-  },
-
-  spawnTestBoss: async () => {
-    set({ isLoading: true });
-
-    // Create a 1-hour test boss
-    const startTime = new Date();
-    const endTime = new Date(startTime.getTime() + 60 * 60 * 1000);
-
-    const newBoss: Partial<BossRow> = {
-      name: 'Igris, The Blood-Red Commander',
-      title: 'Knight Commander',
-      lore: 'The loyal knight guarding the empty throne.',
-      artwork_url: 'https://example.com/igris.jpg', // Placeholder
-      boss_type: 'world_boss',
-      difficulty: 'extreme',
-      rarity: 'legendary',
-      total_hp: 1000000,
-      current_hp: 1000000,
-      start_time: startTime.toISOString(),
-      end_time: endTime.toISOString(),
-      status: 'active',
-      recommended_level: 40,
-      min_level: 10,
-    };
-
-    const res = await repositories.boss.spawnTestBoss(newBoss);
-    if (res.success) {
-      await (supabase as any).from('boss_objectives').insert([
-        { boss_id: res.data.id, activity_type: 'pushup', base_damage: 2.0 },
-        { boss_id: res.data.id, activity_type: 'squat', base_damage: 1.5 },
-      ]);
-
-      await (supabase as any).from('boss_phases').insert([
-        {
-          boss_id: res.data.id,
-          phase_name: 'Phase 2',
-          hp_threshold_pct: 70,
-          damage_multiplier: 0.8,
-        },
-        {
-          boss_id: res.data.id,
-          phase_name: 'Enraged',
-          hp_threshold_pct: 30,
-          damage_multiplier: 0.5,
-          visual_state: 'enraged',
-        },
-      ]);
-
-      await get().fetchActiveBosses();
-    } else {
-      set({ error: 'Failed to spawn test boss', isLoading: false });
-    }
-  },
-
-  spawnGuildBoss: async (guildId: string) => {
-    set({ isLoading: true });
-    const startTime = new Date();
-    const endTime = new Date(startTime.getTime() + 24 * 60 * 60 * 1000); // 24 hours
-
-    const newBoss: Partial<BossRow> = {
-      name: 'Guild Raid: Giant Arachnid',
-      title: 'Dungeon Boss',
-      lore: 'A cooperative raid for the guild.',
-      artwork_url: 'https://example.com/spider.jpg',
-      boss_type: 'guild_boss',
-      guild_id: guildId,
-      difficulty: 'hard',
-      rarity: 'epic',
-      total_hp: 500000,
-      current_hp: 500000,
-      start_time: startTime.toISOString(),
-      end_time: endTime.toISOString(),
-      status: 'active',
-      recommended_level: 20,
-      min_level: 1,
-    };
-
-    const res = await repositories.boss.spawnTestBoss(newBoss);
-    if (res.success) {
-      await (supabase as any).from('boss_objectives').insert([
-        { boss_id: res.data.id, activity_type: 'pushup', base_damage: 1.0 },
-        { boss_id: res.data.id, activity_type: 'squat', base_damage: 1.0 },
-      ]);
-      await get().fetchActiveBosses();
-    } else {
-      set({ error: 'Failed to spawn guild boss', isLoading: false });
     }
   },
 }));

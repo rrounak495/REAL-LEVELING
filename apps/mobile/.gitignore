@@ -13,6 +13,9 @@ expo-env.d.ts
 .kotlin/
 *.orig.*
 *.jks
+credentials.json
+signing.properties
+*.keystore
 *.p8
 *.p12
 *.key
@@ -31,7 +34,12 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
 .env*.local
+!**/.env.example
+credentials/
+builds/
 
 # typescript
 *.tsbuildinfo

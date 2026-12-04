@@ -50,7 +50,7 @@ interface GuildState {
   createGuild: (name: string, description: string, region: string) => Promise<void>;
 }
 
-export const useGuildStore = create<GuildState>((set, get) => ({
+export const useGuildStore = create<GuildState>((set) => ({
   activeGuild: null,
   userRole: null,
   members: [],
@@ -58,7 +58,7 @@ export const useGuildStore = create<GuildState>((set, get) => ({
   recommendedGuilds: [],
   isLoading: false,
 
-  fetchGuildData: async (userId: string) => {
+  fetchGuildData: async (_userId: string) => {
     set({ isLoading: true });
 
     set({
@@ -71,9 +71,9 @@ export const useGuildStore = create<GuildState>((set, get) => ({
     });
   },
 
-  joinGuild: async (guildId: string) => {
+  joinGuild: async (_guildId: string) => {
     set({ isLoading: true });
-    
+
     // Fallback: Guild feature not fully implemented in DB yet
     set({ isLoading: false });
   },
@@ -100,7 +100,7 @@ export const useGuildStore = create<GuildState>((set, get) => ({
     set({
       activeGuild: newGuild,
       userRole: 'leader',
-      members: [{ hunterId: 'me', name: 'Hunter', role: 'leader', contributionScore: 0 }],
+      members: [{ hunterId: 'me', name: 'Leveler', role: 'leader', contributionScore: 0 }],
       activeMissions: [
         {
           id: 'm1',

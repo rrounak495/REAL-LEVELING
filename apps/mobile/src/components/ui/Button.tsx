@@ -15,22 +15,21 @@
  *   md — Standard size. Default for secondary actions.
  *   sm — Compact. For inline or card-level actions.
  *
- * Animations:
- *   Press scales down to 0.96 with a spring for physical feedback.
- *   Primary shows a neon glow pulse on mount.
+ * Uses static Pressable container + inner styled View so NativeWind v4 /
+ * css-interop never strips pill/button styles from Pressable style callbacks.
  */
-import { type ReactNode, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withRepeat,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, fontFamily, radius, springConfigs, motionDuration } from '@theme';
+import { colors, fontFamily, radius, motionDuration } from '@theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 type ButtonSize = 'lg' | 'md' | 'sm';
@@ -42,12 +41,10 @@ interface ButtonProps {
   size?: ButtonSize;
   isLoading?: boolean;
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   leftIcon?: ReactNode;
   testID?: string;
 }
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function Button({
   onPress,
@@ -60,56 +57,53 @@ export function Button({
   leftIcon,
   testID,
 }: ButtonProps) {
-  const scale = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
+  const [isPressed, setIsPressed] = useState(false);
   const isDisabled = disabled || isLoading;
 
   const handlePressIn = () => {
-    // eslint-disable-next-line react-hooks/immutability
-    scale.value = withSpring(0.96, springConfigs.stiff);
     if (!isDisabled) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setIsPressed(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
   };
 
   const handlePressOut = () => {
-    // eslint-disable-next-line react-hooks/immutability
-    scale.value = withSpring(1, springConfigs.stiff);
+    setIsPressed(false);
   };
 
   return (
-    <AnimatedPressable
+    <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: isLoading }}
       disabled={isDisabled}
-      style={[
-        animatedStyle,
-        styles.base,
-        styles[variant],
-        styles[size],
-        isDisabled && styles.disabled,
-        style,
-      ]}
+      style={style}
       testID={testID}
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
     >
-      {isLoading ? (
-        <LoadingPulse variant={variant} />
-      ) : (
-        <>
-          {leftIcon}
-          <Text style={[styles.label, styles[`${variant}Label`], styles[`${size}Label`]]}>
-            {children}
-          </Text>
-        </>
-      )}
-    </AnimatedPressable>
+      <View
+        pointerEvents="none"
+        style={[
+          styles.base,
+          styles[variant],
+          styles[size],
+          isDisabled && styles.disabled,
+          isPressed && !isDisabled && styles.pressed,
+        ]}
+      >
+        {isLoading ? (
+          <LoadingPulse variant={variant} />
+        ) : (
+          <>
+            {leftIcon}
+            <Text style={[styles.label, styles[`${variant}Label`], styles[`${size}Label`]]}>
+              {children}
+            </Text>
+          </>
+        )}
+      </View>
+    </Pressable>
   );
 }
 
@@ -126,6 +120,9 @@ function LoadingPulse({ variant }: { variant: ButtonVariant }) {
       -1,
       true,
     );
+    return () => {
+      cancelAnimation(opacity);
+    };
   }, [opacity]);
 
   const animStyle = useAnimatedStyle(() => ({
@@ -150,8 +147,13 @@ const styles = StyleSheet.create({
   },
   // ── Variants ───────────────────────────────────────────────────────────
   primary: {
-    backgroundColor: colors.purple[600],
+    backgroundColor: colors.purple[500],
     borderColor: colors.purple[400],
+    shadowColor: colors.purple[500],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 6,
   },
   secondary: {
     backgroundColor: colors.bg.elevated,
@@ -172,11 +174,15 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.45,
   },
+  pressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.98 }],
+  },
   // ── Sizes ──────────────────────────────────────────────────────────────
   lg: {
-    paddingVertical: 16,
+    paddingVertical: 15,
     paddingHorizontal: 24,
-    minHeight: 56,
+    minHeight: 54,
   },
   md: {
     paddingVertical: 12,
@@ -199,7 +205,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   primaryLabel: {
-    color: colors.text.primary,
+    color: '#FFFFFF',
     fontFamily: fontFamily.exo2.bold,
   },
   secondaryLabel: {

@@ -46,11 +46,18 @@ export class WorkoutIntegrationService {
         const value = reps > 0 ? reps : duration;
         const unit = reps > 0 ? 'reps' : 'sec';
 
-        const isPR = await TransformationService.evaluatePR(userId, exercise.name, value, unit);
-        if (isPR) {
-          newPRs.push(exercise.name);
-          // Persist the PR
-          await TransformationService.logStrengthRecord(userId, exercise.name, value, unit);
+        try {
+          const isPR = await TransformationService.evaluatePR(userId, exercise.name, value, unit);
+          if (isPR) {
+            newPRs.push(exercise.name);
+            // Persist the PR
+            await TransformationService.logStrengthRecord(userId, exercise.name, value, unit);
+          }
+        } catch (prError) {
+          console.error(
+            `[WorkoutIntegrationService] Failed to evaluate/log PR for ${exercise.name}:`,
+            prError,
+          );
         }
       }
     }

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { repositories } from '@/db/repositories';
+import { useSocialStore } from './social.store';
 import {
   type FeedPostRow,
   type PostType,
@@ -12,9 +13,12 @@ export interface FeedState {
   comments: Record<string, PostCommentRow[]>; // postId -> comments
   isLoading: boolean;
   isRefreshing: boolean;
+  isLoadingMore: boolean;
+  hasMore: boolean;
   error: string | null;
 
   fetchGlobalFeed: (refresh?: boolean) => Promise<void>;
+  loadMoreGlobalFeed: () => Promise<void>;
   fetchUserFeed: (userId: string, refresh?: boolean) => Promise<void>;
   createPost: (
     userId: string,
@@ -43,23 +47,43 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   posts: [],
   comments: {},
   isLoading: false,
+  isLoadingMore: false,
   isRefreshing: false,
+  hasMore: true,
   error: null,
 
   fetchGlobalFeed: async (refresh = false) => {
-    if (refresh) set({ isRefreshing: true });
-    else set({ isLoading: true });
+    if (refresh) set({ isRefreshing: true, hasMore: true });
+    else set({ isLoading: true, hasMore: true });
 
-    // Since we mock backend auth sometimes, we will fetch standard feed
-    const res = await repositories.feed.getFeedPosts(20, 0);
+    const blockedUsers = useSocialStore.getState().blockedUsers;
+    const res = await repositories.feed.getFeedPosts(20, 0, blockedUsers);
 
     if (res.success) {
-      set({ posts: res.data, error: null });
+      set({ posts: res.data, error: null, hasMore: res.data.length === 20 });
     } else {
       set({ error: res.error?.message || 'Failed to fetch feed' });
     }
 
     set({ isLoading: false, isRefreshing: false });
+  },
+
+  loadMoreGlobalFeed: async () => {
+    const { posts, isLoadingMore, hasMore } = get();
+    if (isLoadingMore || !hasMore) return;
+
+    set({ isLoadingMore: true });
+    const blockedUsers = useSocialStore.getState().blockedUsers;
+    const res = await repositories.feed.getFeedPosts(20, posts.length, blockedUsers);
+
+    if (res.success) {
+      set({
+        posts: [...posts, ...res.data],
+        hasMore: res.data.length === 20,
+        error: null,
+      });
+    }
+    set({ isLoadingMore: false });
   },
 
   fetchUserFeed: async (userId: string, refresh = false) => {

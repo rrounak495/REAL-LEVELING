@@ -6,15 +6,17 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Button } from '@/components/ui/Button';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { ComingSoonCard } from '@/components/ui/ComingSoonCard';
-import { colors, fontFamily, radius, spacing } from '@theme';
+import { colors, fontFamily, radius, spacing, useTheme } from '@theme';
 import { useBossStore } from '@/store/boss.store';
 import { useAuthStore } from '@/store/auth.store';
 
 export default function BossHubScreen() {
+  const { isLight } = useTheme();
   const router = useRouter();
+  // eslint-disable-next-line unused-imports/no-unused-vars
   const { user } = useAuthStore();
-  const { activeBosses, fetchActiveBosses, spawnTestBoss, isLoading } = useBossStore();
+  // eslint-disable-next-line unused-imports/no-unused-vars
+  const { activeBosses, fetchActiveBosses, isLoading } = useBossStore();
 
   useEffect(() => {
     fetchActiveBosses();
@@ -38,8 +40,10 @@ export default function BossHubScreen() {
               </View>
             </View>
             <View style={styles.bossInfo}>
-              <Text style={styles.bossTitle}>{boss.title || 'Unknown'}</Text>
-              <Text style={styles.bossName}>{boss.name}</Text>
+              <Text style={[styles.bossTitle, isLight && { color: '#536174' }]}>
+                {boss.title || 'Unknown'}
+              </Text>
+              <Text style={[styles.bossName, isLight && { color: '#172033' }]}>{boss.name}</Text>
 
               <View style={styles.hpContainer}>
                 <View style={styles.hpHeader}>
@@ -74,41 +78,30 @@ export default function BossHubScreen() {
 
   return (
     <>
-      <StatusBar style="light" />
-      <View style={styles.screen}>
+      <StatusBar style={isLight ? 'dark' : 'light'} />
+      <View style={[styles.screen, isLight && { backgroundColor: '#F6F7FB' }]}>
         {/* Header */}
-        <Animated.View entering={FadeInDown.duration(400)} style={styles.header}>
+        <Animated.View
+          entering={FadeInDown.duration(400)}
+          style={[styles.header, isLight && { borderBottomColor: '#E2E6EF' }]}
+        >
           <Pressable style={styles.backBtn} onPress={() => router.back()}>
-            <Text style={styles.backBtnText}>← Back</Text>
+            <Text style={[styles.backBtnText, isLight && { color: '#7138D4' }]}>← Back</Text>
           </Pressable>
-          <Text style={styles.headerTitle}>GATE MISSIONS</Text>
+          <Text style={[styles.headerTitle, isLight && { color: '#172033' }]}>GATE MISSIONS</Text>
         </Animated.View>
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          {/* Dev Tools */}
-          {__DEV__ && (
-            <Animated.View entering={FadeInDown.delay(50).duration(400)}>
-              <SectionHeader title="Developer Tools" />
-              <GlassCard style={{ padding: 16, marginBottom: 20 }}>
-                <Button
-                  isLoading={isLoading}
-                  style={{ backgroundColor: colors.semantic.danger }}
-                  onPress={spawnTestBoss}
-                >
-                  Spawn Test World Boss
-                </Button>
-              </GlassCard>
-            </Animated.View>
-          )}
-
           {/* World Bosses */}
           <SectionHeader title="World Boss (Co-op Raid)" />
           {worldBosses.length > 0 ? (
             <View style={styles.bossList}>{worldBosses.map((b, i) => renderBossCard(b, i))}</View>
           ) : (
             <GlassCard style={styles.emptyCard}>
-              <Text style={styles.emptyText}>No dimensional threat detected.</Text>
-              <Text style={styles.emptySubtext}>
+              <Text style={[styles.emptyText, isLight && { color: '#172033' }]}>
+                No dimensional threat detected.
+              </Text>
+              <Text style={[styles.emptySubtext, isLight && { color: '#536174' }]}>
                 The System will alert you when a Boss appears.
               </Text>
               <Button
@@ -130,14 +123,6 @@ export default function BossHubScreen() {
               <Text style={styles.emptyText}>Weekly Bosses Reset Soon.</Text>
             </GlassCard>
           )}
-
-          {/* Guild Boss - Coming Soon */}
-          <SectionHeader style={{ marginTop: 24 }} title="Guild Raids" />
-          <ComingSoonCard
-            description="Team up with your Guild to conquer legendary threats. (Unlocks with Guilds update)"
-            icon="🛡️"
-            title="GUILD BOSS"
-          />
         </ScrollView>
       </View>
     </>

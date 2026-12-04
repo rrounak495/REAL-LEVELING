@@ -15,7 +15,10 @@ export class ComebackService {
   /**
    * Helper to determine days inactive based on the user's timezone.
    */
-  static calculateDaysInactive(lastProgressDateIso: string, timezoneOffsetMinutes: number): number {
+  static calculateDaysInactive(
+    lastProgressDateIso: string,
+    _timezoneOffsetMinutes: number,
+  ): number {
     const now = new Date();
     // Offset correction logic could be applied here if we relied entirely on the client,
     // but typically we'd use the raw UTC date and user's timezone string on the backend.

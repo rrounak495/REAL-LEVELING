@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { colors } from '@/theme/colors';
-// import { Wrench } from 'lucide-react-native'; // Native SVG crash
 
 export function DevMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -11,7 +10,7 @@ export function DevMenu() {
   if (!isOpen) {
     return (
       <TouchableOpacity style={styles.fab} onPress={() => setIsOpen(true)}>
-        <Text style={{ fontSize: 24 }}>🔧</Text>
+        <Text style={styles.fabText}>🔧</Text>
       </TouchableOpacity>
     );
   }
@@ -62,6 +61,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 9999,
+  },
+  fabText: {
+    fontSize: 24,
   },
   container: {
     position: 'absolute',

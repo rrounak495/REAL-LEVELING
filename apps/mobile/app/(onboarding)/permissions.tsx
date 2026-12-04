@@ -26,8 +26,9 @@ import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { ProgressStepper } from '@/components/ui/ProgressStepper';
 import { useOnboardingStore, useAuthStore } from '@store';
-import { repositories } from '@/db/repositories';
+import { useProfileIdentityStore } from '@/store/profileIdentity.store';
 import { authService } from '@/features/auth/services';
+import { supabase } from '@lib/supabase';
 import { colors, fontFamily } from '@theme';
 import { BellPremiumIcon } from '@/components/ui/OnboardingIcons';
 
@@ -65,48 +66,52 @@ export default function PermissionsScreen() {
       }
 
       if (!isDevUser) {
-        const profileResult = await repositories.profiles.upsertProfile(userId, {
-          id: userId,
-          username: onboarding.username.trim().toLowerCase(),
-          display_name: onboarding.displayName.trim() || onboarding.username.trim(),
-          fitness_goal: onboarding.fitnessGoal || 'general_fitness',
-          fitness_experience: onboarding.fitnessExperience || 'beginner',
-          training_location: onboarding.trainingLocation || 'home',
-          available_daily_time: onboarding.availableDailyTime || 30,
-        } as any);
-        if (!profileResult.success) {
-          console.error('[Onboarding] Profile Creation Failed:', profileResult.error);
-          Alert.alert('Error', `Could not create your profile: ${profileResult.error.message}`);
-          return;
-        }
-
-        // 2. Create avatar config (store gender in base_model)
-        const gender = onboarding.gender || 'male';
-        const avatarResult = await repositories.avatar.upsertAvatarConfig(userId, {
-          base_model: gender,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { error: rpcError } = await (supabase.rpc as any)('complete_onboarding', {
+          p_username: onboarding.username.trim(),
+          p_display_name: onboarding.displayName.trim() || onboarding.username.trim(),
+          p_fitness_goal: onboarding.fitnessGoal || 'general_fitness',
+          p_fitness_experience: onboarding.fitnessExperience || 'beginner',
+          p_training_location: onboarding.trainingLocation || 'home',
+          p_available_daily_time: onboarding.availableDailyTime || 30,
+          p_gender: onboarding.gender || 'male',
+          p_skill_ids: onboarding.selectedSkillIds || [],
+          p_selected_goals: onboarding.selectedGoals || [],
         });
-        if (!avatarResult.success) {
-          console.error('[Onboarding] Avatar Config Failed:', avatarResult.error);
-          Alert.alert('Error', `Could not save your avatar: ${avatarResult.error.message}`);
-          return;
-        }
 
-        // 3. Track initial skills
-        for (const skillId of onboarding.selectedSkillIds) {
-          const skillResult = await repositories.userSkills.trackSkill(userId, skillId);
-          if (!skillResult.success) {
-            console.error(
-              `[Onboarding] Skill Tracking Failed for skill ${skillId}:`,
-              skillResult.error,
-            );
-          }
+        if (rpcError) {
+          console.error('[Onboarding] Complete Onboarding RPC Failed:', rpcError);
+          Alert.alert('Error', `Could not complete onboarding: ${rpcError.message}`);
+          return;
         }
       }
 
-      // 4. Mark onboarding complete in Supabase Auth via authService
-      await authService.updateUser({
-        data: { onboarding_completed: true },
+      const chosenUsername = onboarding.username.trim();
+      const chosenDisplayName = onboarding.displayName.trim() || chosenUsername;
+
+      useProfileIdentityStore.getState().setCustomIdentity({
+        userId,
+        username: chosenUsername,
+        displayName: chosenDisplayName,
       });
+
+      // 4. Mark onboarding complete in Supabase Auth via authService
+      const updateRes = await authService.updateUser({
+        data: {
+          onboarding_completed: true,
+          username: chosenUsername,
+          custom_username: chosenUsername,
+          selected_goals: onboarding.selectedGoals || [],
+        },
+      });
+
+      if (updateRes.data?.user && useAuthStore.getState().session) {
+        useAuthStore.getState().setSession({
+          ...useAuthStore.getState().session!,
+          user: updateRes.data.user,
+        });
+      }
+      useAuthStore.getState().setIsOnboarded(true);
 
       // 5. Reset transient stores
       onboarding.reset();
@@ -147,10 +152,10 @@ export default function PermissionsScreen() {
           contentContainerStyle={styles.contentScroll}
           showsVerticalScrollIndicator={false}
         >
-          <ProgressStepper currentStep={5} totalSteps={6} />
+          <ProgressStepper currentStep={4} totalSteps={5} />
 
           <View style={styles.header}>
-            <Text style={styles.step}>STEP 6 OF 6</Text>
+            <Text style={styles.step}>STEP 5 OF 5</Text>
             <Text style={styles.title}>One Last Thing</Text>
             <Text style={styles.subtitle}>
               Enable notifications to get reminded about your daily quests and milestone events.
@@ -192,7 +197,7 @@ export default function PermissionsScreen() {
           <GlassCard style={styles.summaryCard}>
             <Text style={styles.summaryTitle}>Onboarding Summary</Text>
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Hunter Name</Text>
+              <Text style={styles.summaryLabel}>Leveler Name</Text>
               <Text style={styles.summaryValue}>@{onboarding.username || '—'}</Text>
             </View>
             <View style={styles.summaryRow}>
@@ -200,10 +205,6 @@ export default function PermissionsScreen() {
               <Text style={styles.summaryValue}>
                 {onboarding.fitnessGoal ? onboarding.fitnessGoal.replace('_', ' ') : 'None'}
               </Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Skills</Text>
-              <Text style={styles.summaryValue}>{onboarding.selectedSkillIds.length} selected</Text>
             </View>
           </GlassCard>
         </ScrollView>

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps */
 import { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -32,7 +33,7 @@ function GenderStep({ onNext }: { onNext: () => void }) {
 
   return (
     <Animated.View entering={FadeIn.duration(400)} style={styles.stepContainer}>
-      <Text style={styles.stepTitle}>Choose Your Hunter</Text>
+      <Text style={styles.stepTitle}>Choose Your Leveler</Text>
       <Text style={styles.stepSubtitle}>Your journey begins here.</Text>
 
       <View style={styles.genderRow}>
@@ -47,7 +48,8 @@ function GenderStep({ onNext }: { onNext: () => void }) {
         >
           <HunterMaleIcon
             color={gender === 'male' ? colors.purple.neon : colors.text.secondary}
-            size={72}
+            selected={gender === 'male'}
+            size={76}
           />
           <Text style={[styles.genderLabel, gender === 'male' && styles.genderLabelSelected]}>
             Male
@@ -65,7 +67,8 @@ function GenderStep({ onNext }: { onNext: () => void }) {
         >
           <HunterFemaleIcon
             color={gender === 'female' ? colors.purple.neon : colors.text.secondary}
-            size={72}
+            selected={gender === 'female'}
+            size={76}
           />
           <Text style={[styles.genderLabel, gender === 'female' && styles.genderLabelSelected]}>
             Female
@@ -126,8 +129,8 @@ function PreviewStep({ onBack }: { onBack: () => void }) {
 
   return (
     <Animated.View entering={FadeIn.duration(800)} exiting={FadeOut} style={styles.stepContainer}>
-      <Text style={styles.stepTitle}>Your Hunter</Text>
-      <Text style={styles.stepSubtitle}>Looking good, Hunter. Ready to begin?</Text>
+      <Text style={styles.stepTitle}>Your Leveler</Text>
+      <Text style={styles.stepSubtitle}>Looking good, Leveler. Ready to begin?</Text>
 
       <View style={styles.heroPreviewContainer}>
         {/* Glow Background */}
@@ -170,8 +173,8 @@ export default function AvatarScreen() {
     <ScreenContainer>
       <View style={styles.container}>
         <View style={styles.topBar}>
-          <ProgressStepper currentStep={1} totalSteps={6} />
-          <Text style={styles.stepCounter}>Choose Your Hunter — {activeStep + 1} / 2</Text>
+          <ProgressStepper currentStep={0} totalSteps={5} />
+          <Text style={styles.stepCounter}>Choose Your Leveler — {activeStep + 1} / 2</Text>
         </View>
 
         {activeStep === 0 && <GenderStep onNext={() => setActiveStep(1)} />}

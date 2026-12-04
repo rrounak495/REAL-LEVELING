@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '@/theme/colors';
-// import { PackageOpen } from 'lucide-react-native'; // Native SVG crash
 import Animated, { FadeInUp } from 'react-native-reanimated';
 
 interface EmptyStateProps {

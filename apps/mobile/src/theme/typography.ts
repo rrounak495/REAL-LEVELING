@@ -50,79 +50,94 @@ export const typeScale = {
     lineHeight: 60,
     letterSpacing: -0.02 * 56, // -0.02em
     fontFamily: fontFamily.rajdhani.bold,
+    includeFontPadding: false,
   },
   displayXl: {
     fontSize: 44,
     lineHeight: 50,
     letterSpacing: -0.02 * 44,
     fontFamily: fontFamily.rajdhani.bold,
+    includeFontPadding: false,
   },
   displayLg: {
     fontSize: 36,
     lineHeight: 42,
     letterSpacing: -0.02 * 36,
     fontFamily: fontFamily.rajdhani.bold,
+    includeFontPadding: false,
   },
   headingXl: {
     fontSize: 28,
     lineHeight: 36,
     letterSpacing: -0.01 * 28,
     fontFamily: fontFamily.exo2.bold,
+    includeFontPadding: false,
   },
   headingLg: {
     fontSize: 22,
     lineHeight: 30,
     fontFamily: fontFamily.exo2.semiBold,
+    includeFontPadding: false,
   },
   headingMd: {
     fontSize: 18,
     lineHeight: 26,
     fontFamily: fontFamily.exo2.semiBold,
+    includeFontPadding: false,
   },
   headingSm: {
     fontSize: 15,
     lineHeight: 22,
     fontFamily: fontFamily.exo2.semiBold,
+    includeFontPadding: false,
   },
   bodyLg: {
     fontSize: 16,
     lineHeight: 26,
     fontFamily: fontFamily.inter.regular,
+    includeFontPadding: false,
   },
   bodyMd: {
     fontSize: 14,
     lineHeight: 22,
     fontFamily: fontFamily.inter.regular,
+    includeFontPadding: false,
   },
   bodySm: {
     fontSize: 12,
     lineHeight: 18,
     fontFamily: fontFamily.inter.regular,
+    includeFontPadding: false,
   },
   statXl: {
     fontSize: 32,
     lineHeight: 36,
     fontFamily: fontFamily.mono.semiBold,
+    includeFontPadding: false,
   },
   statLg: {
     fontSize: 24,
     lineHeight: 28,
     fontFamily: fontFamily.mono.semiBold,
+    includeFontPadding: false,
   },
   statMd: {
     fontSize: 16,
     lineHeight: 20,
     fontFamily: fontFamily.mono.semiBold,
+    includeFontPadding: false,
   },
   statSm: {
     fontSize: 12,
     lineHeight: 16,
     fontFamily: fontFamily.mono.regular,
+    includeFontPadding: false,
   },
   rankGlyph: {
     fontSize: 20,
     lineHeight: 20,
     fontFamily: fontFamily.jp.black,
+    includeFontPadding: false,
   },
   labelCaps: {
     fontSize: 11,
@@ -130,6 +145,7 @@ export const typeScale = {
     letterSpacing: 0.08 * 11, // +0.08em
     fontFamily: fontFamily.inter.semiBold,
     textTransform: 'uppercase' as const,
+    includeFontPadding: false,
   },
 } as const;
 

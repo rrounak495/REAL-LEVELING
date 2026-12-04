@@ -13,10 +13,11 @@ import { Button } from '@/components/ui/Button';
 interface RankUpModalProps {
   visible: boolean;
   rank: string;
+  diamondsAwarded?: number;
   onClose: () => void;
 }
 
-export function RankUpModal({ visible, rank, onClose }: RankUpModalProps) {
+export function RankUpModal({ visible, rank, diamondsAwarded = 5, onClose }: RankUpModalProps) {
   useEffect(() => {
     if (visible) {
       // Multiple haptics for dramatic effect on rank up
@@ -35,8 +36,15 @@ export function RankUpModal({ visible, rank, onClose }: RankUpModalProps) {
         style={styles.overlay}
       >
         <Animated.View entering={ZoomIn.springify().damping(14)} style={styles.content}>
-          <Text style={styles.title}>RANK UP</Text>
+          <Text style={styles.title}>RANK UNLOCKED</Text>
           <Text style={styles.rankText}>{rank.toUpperCase()} RANK</Text>
+
+          {diamondsAwarded > 0 && (
+            <Animated.View entering={SlideInDown.delay(350).springify()} style={styles.rewardPill}>
+              <Text style={styles.rewardIcon}>💎</Text>
+              <Text style={styles.rewardText}>+{diamondsAwarded} DIAMONDS</Text>
+            </Animated.View>
+          )}
 
           <Animated.View entering={SlideInDown.delay(500).springify()}>
             <Button size="lg" style={styles.button} variant="primary" onPress={onClose}>
@@ -73,11 +81,32 @@ const styles = StyleSheet.create({
   },
   rankText: {
     fontFamily: fontFamily.rajdhani.bold,
-    fontSize: 64,
+    fontSize: 54,
     color: colors.text.primary,
-    marginBottom: 64,
+    marginBottom: 20,
     textAlign: 'center',
     letterSpacing: 4,
+  },
+  rewardPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(217, 70, 239, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(217, 70, 239, 0.45)',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 24,
+    marginBottom: 44,
+  },
+  rewardIcon: {
+    fontSize: 22,
+    marginRight: 8,
+  },
+  rewardText: {
+    fontFamily: fontFamily.rajdhani.bold,
+    fontSize: 22,
+    color: '#F0ABFC',
+    letterSpacing: 2,
   },
   button: {
     minWidth: 200,

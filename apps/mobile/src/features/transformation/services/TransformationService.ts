@@ -31,6 +31,7 @@ export class TransformationService {
     userId: string,
     exerciseKey: string,
     value: number,
+    // eslint-disable-next-line unused-imports/no-unused-vars
     unit: string,
   ): Promise<boolean> {
     const records = await TransformationRepository.getStrengthRecords(userId);
@@ -61,15 +62,16 @@ export class TransformationService {
    * Future AI Hooks
    * The architecture exposes these boundaries without implementing them yet.
    */
-  static async analyzePosture(photoUrl: string): Promise<any> {
+  static async analyzePosture(_photoUrl: string): Promise<any> {
     throw new Error('AI Posture Analysis is not implemented yet.');
   }
 
-  static async verifyWorkout(motionData: any): Promise<boolean> {
+  static async verifyWorkout(_motionData: any): Promise<boolean> {
     throw new Error('AI Workout Verification is not implemented yet.');
   }
 
-  static async analyzeNutrition(mealPhotoUrl: string): Promise<any> {
+  // eslint-disable-next-line unused-imports/no-unused-vars
+  static async analyzeNutrition(meal_photoUrl: string): Promise<any> {
     throw new Error('Nutrition Analysis is not implemented yet.');
   }
 }

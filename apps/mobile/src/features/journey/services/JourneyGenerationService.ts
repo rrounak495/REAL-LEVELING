@@ -4,6 +4,7 @@ import {
 } from '@/db/repositories/supabase/JourneyRepository';
 import { type Database } from '@/types/database.types';
 
+// eslint-disable-next-line unused-imports/no-unused-vars
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 
 export class JourneyGenerationService {
@@ -42,12 +43,14 @@ export class JourneyGenerationService {
 
       if (i % chapterLength === 0) {
         dayType = 'boss'; // Or milestone
-        bossId = 'generate-uuid-placeholder'; // In real implementation, link to actual boss table
+        // In real implementation, link to actual boss table if pre-assigning bosses
+        // bossId = await BossService.assignBossForChapter();
       } else if (i % 4 === 0) {
         dayType = 'recovery';
       }
 
       const storyText = this.generateStoryText(goal, dayType, i, chapterNumber);
+      // eslint-disable-next-line unused-imports/no-unused-vars
       const chapterName = this.generateChapterName(chapterNumber, goal);
 
       days.push({
@@ -72,6 +75,7 @@ export class JourneyGenerationService {
   static generateDailyMissions(journeyDay: any, profile: any) {
     const missions = [];
     // Adaptive logic depending on training location, time, experience
+    // eslint-disable-next-line unused-imports/no-unused-vars
     const timeAvailable = profile.available_daily_time || 30;
     const location = profile.training_location || 'home';
     const experience = profile.fitness_experience || 'beginner';
@@ -148,10 +152,10 @@ export class JourneyGenerationService {
     const defaultChapters = [
       'Awakening',
       'First Trial',
-      'Hunter Exam',
+      'Leveler Exam',
       'Elite Promotion',
       'Shadow Evolution',
-      'Monarch Candidate',
+      'Sovereign Candidate',
       'The Abyss',
       'Ascension',
     ];

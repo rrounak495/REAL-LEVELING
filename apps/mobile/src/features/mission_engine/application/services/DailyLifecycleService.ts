@@ -32,55 +32,27 @@ export class DailyLifecycleService implements IDailyLifecycleService {
         `[DailyLifecycleEngine] Reset started for ${userId} (Last: ${lastResetStr}, Today: ${todayString})`,
       );
 
-      const activeMissions = await this.missionRepo.getActiveMissions(userId);
-
-      const updatedMissions = activeMissions.map((mission) => {
-        // Only reset Foundation Daily Missions
-        if (mission.id.startsWith('foundation_')) {
-          const resetMission = {
-            ...mission,
-            status: 'NOT_STARTED' as any, // Need to match Domain status.
-            updatedAt: new Date().toISOString(),
-          };
-
-          // Type-specific resets
-          if (mission.id === 'foundation_gym') {
-            resetMission.metadata = {
-              ...(mission.metadata || {}),
-              completedTaskIndexes: [],
-            };
-          } else if (mission.id === 'foundation_walking') {
-            (resetMission as any).currentValue = 0;
-          }
-
-          return resetMission;
-        }
-
-        // For non-foundation, we just return them unchanged (though we might handle other recurring quests in the future)
-        return mission;
-      });
-
-      // Filter only those that were actually changed to avoid unnecessary writes
-      // But for safety and simplicity right now, update all active missions since we map them
-      // We will optimize this by only capturing mutated ones
-      const mutatedMissions = updatedMissions.filter((um, index) => {
-        const original = activeMissions[index];
-        return um !== original; // Works because we spread {...mission} only if it matched our criteria
-      });
-
-      if (mutatedMissions.length > 0) {
-        await this.missionRepo.updateMissions(mutatedMissions);
-      }
+      // Trigger server-authoritative date reconciliation and mission generation
+      const profile = await (this.missionRepo as any).getProfile?.(userId);
+      const experienceLevel = profile?.fitness_experience || 'BEGINNER';
+      await this.missionRepo.generateDailyMissionsRPC(userId, experienceLevel);
 
       await AsyncStorage.setItem(storageKey, todayString);
-      console.log(
-        `[DailyLifecycleEngine] Reset completed for ${userId}. ${mutatedMissions.length} missions reset.`,
-      );
+      console.log(`[DailyLifecycleEngine] Server daily reconciliation completed for ${userId}.`);
 
       return true;
-    } catch (error) {
-      console.error(`[DailyLifecycleEngine] Reset failed for ${userId}:`, error);
-      // In a real app we might retry later or throw
+    } catch (error: any) {
+      if (
+        error?.message?.includes('JWT issued at future') ||
+        error?.code === 'PGRST303' ||
+        error?.originalError?.code === 'PGRST303'
+      ) {
+        console.warn(
+          `[DailyLifecycleEngine] Daily reset deferred for ${userId} due to temporary clock skew (JWT issued at future). Will retry on next sync.`,
+        );
+      } else {
+        console.warn(`[DailyLifecycleEngine] Reset failed for ${userId}:`, error?.message || error);
+      }
       return false;
     }
   }

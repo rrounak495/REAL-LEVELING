@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTheme } from '@theme';
 
 interface MissionHeaderProps {
   title?: string | undefined;
@@ -10,22 +11,25 @@ export const MissionHeader = memo(function MissionHeader({
   title = "TODAY'S QUESTS",
   subtitle,
 }: MissionHeaderProps) {
+  const { isLight } = useTheme();
   return (
     <View style={styles.container}>
       <View style={styles.left}>
         {/* Accent bar */}
         <View style={styles.accentBar} />
         <View>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text accessibilityRole="header" style={[styles.title, isLight && { color: '#172033' }]}>
             {title}
           </Text>
-          {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+          {subtitle && (
+            <Text style={[styles.subtitle, isLight && { color: '#536174' }]}>{subtitle}</Text>
+          )}
         </View>
       </View>
       {/* Live indicator */}
       <View style={styles.liveRow}>
         <View style={styles.liveDot} />
-        <Text style={styles.liveText}>ACTIVE</Text>
+        <Text style={[styles.liveText, isLight && { color: '#15803D' }]}>ACTIVE</Text>
       </View>
     </View>
   );

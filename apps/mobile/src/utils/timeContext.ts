@@ -11,11 +11,11 @@ export const getDayState = (date: Date = new Date()): DayState => {
 export const getGreeting = (state: DayState): string => {
   switch (state) {
     case 'morning':
-      return 'GOOD MORNING, HUNTER.';
+      return 'GOOD MORNING, LEVELER.';
     case 'afternoon':
-      return 'GOOD AFTERNOON, HUNTER.';
+      return 'GOOD AFTERNOON, LEVELER.';
     case 'evening':
-      return 'GOOD EVENING, HUNTER.';
+      return 'GOOD EVENING, LEVELER.';
     case 'night':
       return 'LATE NIGHT PROTOCOL.';
   }

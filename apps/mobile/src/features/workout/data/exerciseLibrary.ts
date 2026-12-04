@@ -10,8 +10,8 @@ export interface ExerciseMetadata {
   durationSeconds?: number;
   restTimeSeconds: number;
   caloriesEstimate?: number;
-  thumbnailUrl: string;
-  animationUrl: string;
+  thumbnailUrl?: string;
+  animationUrl?: string;
   instructions: string[];
   commonMistakes: string[];
   tips: string[];
@@ -30,8 +30,6 @@ export const EXERCISE_LIBRARY: Record<string, ExerciseMetadata> = {
     sets: 3,
     restTimeSeconds: 45,
     caloriesEstimate: 10,
-    thumbnailUrl: 'https://via.placeholder.com/300x200.png?text=Push+Up',
-    animationUrl: 'https://via.placeholder.com/600x400.png?text=Push+Up+Animation',
     instructions: [
       'Start in a high plank position with hands slightly wider than shoulder-width.',
       'Lower your body until your chest nearly touches the floor.',
@@ -53,8 +51,6 @@ export const EXERCISE_LIBRARY: Record<string, ExerciseMetadata> = {
     sets: 3,
     restTimeSeconds: 30,
     caloriesEstimate: 5,
-    thumbnailUrl: 'https://via.placeholder.com/300x200.png?text=Plank',
-    animationUrl: 'https://via.placeholder.com/600x400.png?text=Plank+Animation',
     instructions: [
       'Rest your forearms on the floor, elbows directly underneath your shoulders.',
       'Extend your legs straight behind you, toes on the floor.',
@@ -75,8 +71,6 @@ export const EXERCISE_LIBRARY: Record<string, ExerciseMetadata> = {
     durationSeconds: 300,
     restTimeSeconds: 0,
     caloriesEstimate: 20,
-    thumbnailUrl: 'https://via.placeholder.com/300x200.png?text=Mobility',
-    animationUrl: 'https://via.placeholder.com/600x400.png?text=Mobility+Animation',
     instructions: [
       'Follow the on-screen mobility flows.',
       'Focus on deep, controlled breathing.',

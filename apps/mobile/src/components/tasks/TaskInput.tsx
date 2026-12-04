@@ -7,7 +7,7 @@
  */
 import React, { memo, useRef, useEffect } from 'react';
 import { TextInput, StyleSheet, type TextInputProps } from 'react-native';
-import { colors, fontFamily, radius, spacing } from '@theme';
+import { colors, fontFamily, radius, spacing, useTheme } from '@theme';
 
 interface TaskInputProps extends Pick<TextInputProps, 'autoFocus'> {
   value: string;
@@ -21,17 +21,16 @@ export const TaskInput = memo(function TaskInput({
   placeholder = 'What do you need to do?',
   autoFocus = true,
 }: TaskInputProps) {
+  const { isLight } = useTheme();
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
-    if (autoFocus) {
-      // Small delay to ensure bottom sheet animation is complete before focusing
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 350);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
+    if (!autoFocus) return undefined;
+    // Focus after sheet entrance settles; cleared cleanly on unmount or prop flip
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 180);
+    return () => clearTimeout(timer);
   }, [autoFocus]);
 
   return (
@@ -42,10 +41,13 @@ export const TaskInput = memo(function TaskInput({
       cursorColor={colors.purple[400]}
       maxLength={120}
       placeholder={placeholder}
-      placeholderTextColor={colors.text.muted}
+      placeholderTextColor={isLight ? '#78869A' : colors.text.muted}
       returnKeyType="done"
       selectionColor={colors.purple[400]}
-      style={styles.input}
+      style={[
+        styles.input,
+        isLight && { backgroundColor: '#F6F7FB', borderColor: '#E2E6EF', color: '#172033' },
+      ]}
       value={value}
       onChangeText={onChangeText}
     />
@@ -62,8 +64,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'rgba(139, 60, 247, 0.25)',
     paddingHorizontal: spacing.componentMd,
-    paddingVertical: 16,
-    marginBottom: spacing.sectionGap,
+    paddingVertical: 14,
+    marginBottom: 16,
     letterSpacing: 0.2,
   },
 });

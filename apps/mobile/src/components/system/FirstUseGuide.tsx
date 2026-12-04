@@ -6,7 +6,6 @@ import { useAuthStore } from '@/store/auth.store';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { supabase } from '@/lib/supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// import { CheckCircle2 } from 'lucide-react-native'; // Native SVG crash
 
 interface FirstUseGuideProps {
   guideId: string;
@@ -58,10 +57,8 @@ export function FirstUseGuide({ guideId, title, hints, onComplete }: FirstUseGui
     await AsyncStorage.setItem(`@guide_completed_${guideId}`, 'true');
 
     // Persist to Supabase
-    await supabase.from('first_use_guides').upsert({
-      user_id: userId,
-      guide_id: guideId,
-    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (supabase as any).rpc('mark_guide_completed', { p_guide_id: guideId });
   };
 
   if (!visible) return null;

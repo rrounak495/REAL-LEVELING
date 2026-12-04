@@ -61,14 +61,8 @@ export function validateEnv(): EnvConfig {
       'EXPO_PUBLIC_SUPABASE_ANON_KEY',
       process.env['EXPO_PUBLIC_SUPABASE_ANON_KEY'],
     ),
-    REVENUECAT_API_KEY_ANDROID: assertEnv(
-      'EXPO_PUBLIC_REVENUECAT_API_KEY_ANDROID',
-      process.env['EXPO_PUBLIC_REVENUECAT_API_KEY_ANDROID'],
-    ),
-    POSTHOG_API_KEY: assertEnv(
-      'EXPO_PUBLIC_POSTHOG_API_KEY',
-      process.env['EXPO_PUBLIC_POSTHOG_API_KEY'],
-    ),
+    REVENUECAT_API_KEY_ANDROID: process.env['EXPO_PUBLIC_REVENUECAT_API_KEY_ANDROID'] ?? '',
+    POSTHOG_API_KEY: process.env['EXPO_PUBLIC_POSTHOG_API_KEY'] ?? '',
     POSTHOG_HOST: process.env['EXPO_PUBLIC_POSTHOG_HOST'] ?? 'https://app.posthog.com',
     SENTRY_DSN: process.env['EXPO_PUBLIC_SENTRY_DSN'] ?? '',
     APP_ENV: appEnv,

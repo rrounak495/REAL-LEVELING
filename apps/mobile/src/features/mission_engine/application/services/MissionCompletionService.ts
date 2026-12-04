@@ -28,6 +28,26 @@ export class MissionCompletionService implements IMissionCompletionService {
 
     console.log('[DEBUG-MCS] mission found:', mission.id, mission.status);
 
+    // If mission is already completed, return idempotent result without throwing error
+    if (mission.status === 'COMPLETED') {
+      console.log('[DEBUG-MCS] mission already COMPLETED, returning idempotent result');
+      return {
+        mission,
+        xpEarned: 0,
+        isStreakMaintained: true,
+        progression: {
+          leveledUp: false,
+          levelsGained: 0,
+          oldLevel: 0,
+          newLevel: 0,
+          currentXp: 0,
+          lifetimeXp: 0,
+          xpRequiredForNext: 0,
+          duplicate: true,
+        },
+      };
+    }
+
     if (mission.status !== 'IN_PROGRESS' && mission.status !== 'NOT_STARTED') {
       throw new AppError('Mission is not active', 'VALIDATION_ERROR');
     }
@@ -37,35 +57,45 @@ export class MissionCompletionService implements IMissionCompletionService {
     }
 
     console.log('[DEBUG-MCS] validation passed, marking completed...');
-    // 1. Mark completed
+    // 1. Mark completed securely via RPC and capture server-side rewards
+    const rpcResult = await this.missionRepo.completeMissionRPC(mission.userId, mission.id);
+
+    const isAlreadyCompleted =
+      rpcResult?.message === 'Already completed' ||
+      rpcResult?.duplicate ||
+      rpcResult?.already_completed;
+
     const completedMission: any = {
       ...mission,
       status: 'COMPLETED',
       updatedAt: new Date().toISOString(),
     };
-    await this.missionRepo.updateMission(completedMission);
+    // Note: Local cache will be updated by refresh cycle, but we return completed state.
 
-    // 2. Award XP via HunterProgressionService
-    const progressionResult = await this.progressionService.processMissionCompletion(
-      mission.userId,
-      mission.id,
-      mission.xpReward,
-    );
+    if (isAlreadyCompleted) {
+      console.log('[DEBUG-MCS] RPC returned already completed');
+      return {
+        mission: completedMission,
+        xpEarned: 0,
+        isStreakMaintained: rpcResult.streak_data?.is_maintained ?? true,
+        progression: {
+          ...rpcResult,
+          duplicate: true,
+          alreadyCompleted: true,
+        },
+      };
+    }
 
-    // 3. Update Streak (Daily Activity)
-    const today = new Date().toISOString().split('T')[0];
-    if (!today) throw new AppError('Could not get today date', 'UNKNOWN_ERROR');
-
-    const streakEvent = await this.streakService.processDailyActivity(mission.userId, today);
-
-    // 4. Achievement Detection
+    // 4. Achievement Detection (skip duplicate RPC call when complete_mission RPC already evaluated unlocks)
     try {
-      await this.achievementService.processEvent(mission.userId, 'MISSION_COMPLETION', 1);
+      if (rpcResult?.unlocked_achievements === undefined) {
+        await this.achievementService.processEvent(mission.userId, 'MISSION_COMPLETION', 1);
+      }
       AnalyticsService.track('mission_completed', {
         missionId: mission.id,
         category: mission.category,
       });
-      if (!progressionResult.duplicate) {
+      if (rpcResult.streak_data && rpcResult.streak_data.success) {
         AnalyticsService.track('xp_earned', { amount: mission.xpReward });
       }
     } catch (e) {
@@ -74,9 +104,9 @@ export class MissionCompletionService implements IMissionCompletionService {
 
     return {
       mission: completedMission,
-      xpEarned: progressionResult.duplicate ? 0 : mission.xpReward,
-      isStreakMaintained: streakEvent.newStreak >= streakEvent.oldStreak,
-      progression: progressionResult,
+      xpEarned: mission.xpReward,
+      isStreakMaintained: rpcResult.streak_data?.is_maintained ?? true,
+      progression: rpcResult, // Pass raw RPC result back for progression slice update
     };
   }
 

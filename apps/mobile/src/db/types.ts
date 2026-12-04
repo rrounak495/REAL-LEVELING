@@ -28,6 +28,48 @@ export type Database = {
   };
   public: {
     Tables: {
+      currency_ledger: {
+        Row: {
+          amount: number;
+          balance_after: number;
+          created_at: string;
+          currency_type: 'COINS' | 'DIAMONDS';
+          description: string | null;
+          id: string;
+          idempotency_key: string;
+          metadata: Record<string, unknown> | null;
+          source: string;
+          source_id: string | null;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          balance_after: number;
+          created_at?: string;
+          currency_type: 'COINS' | 'DIAMONDS';
+          description?: string | null;
+          id?: string;
+          idempotency_key: string;
+          metadata?: Record<string, unknown> | null;
+          source: string;
+          source_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          balance_after?: number;
+          created_at?: string;
+          currency_type?: 'COINS' | 'DIAMONDS';
+          description?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          metadata?: Record<string, unknown> | null;
+          source?: string;
+          source_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       avatar_configs: {
         Row: {
           accessory_id: string | null;
@@ -174,6 +216,7 @@ export type Database = {
           created_at: string;
           current_level: number;
           current_rank: string;
+          diamonds: number;
           gems: number;
           id: string;
           total_xp: number;
@@ -184,6 +227,7 @@ export type Database = {
           created_at?: string;
           current_level?: number;
           current_rank?: string;
+          diamonds?: number;
           gems?: number;
           id: string;
           total_xp?: number;
@@ -194,6 +238,7 @@ export type Database = {
           created_at?: string;
           current_level?: number;
           current_rank?: string;
+          diamonds?: number;
           gems?: number;
           id?: string;
           total_xp?: number;

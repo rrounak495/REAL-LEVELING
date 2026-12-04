@@ -22,6 +22,6 @@ module.exports = {
   arrowParens: 'always',
   // JSX quotes — double quotes in JSX attributes
   jsxSingleQuote: false,
-  // End of line — LF on all platforms (critical for cross-platform teams)
-  endOfLine: 'lf',
+  // End of line — auto respects platform line endings (prevents CRLF false errors on Windows)
+  endOfLine: 'auto',
 };

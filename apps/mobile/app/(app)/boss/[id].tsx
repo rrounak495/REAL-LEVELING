@@ -1,14 +1,6 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, {
@@ -18,12 +10,11 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import { GlassCard } from '@/components/ui/GlassCard';
-import { Button } from '@/components/ui/Button';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { colors, fontFamily, radius, spacing } from '@theme';
 import { useBossStore } from '@/store/boss.store';
 import { useAuthStore } from '@/store/auth.store';
-import { type ActivitySubmission } from '@/services/DamageCalculationService';
+import { interstitialAdManager } from '@/services/ads/InterstitialAdManager';
 
 export default function BossBattleScreen() {
   const { id } = useLocalSearchParams();
@@ -39,12 +30,16 @@ export default function BossBattleScreen() {
     fetchBossDetails,
     subscribeToBoss,
     unsubscribeFromBoss,
-    submitDamage,
   } = useBossStore();
 
   const [selectedObjectiveId, setSelectedObjectiveId] = useState<string>('');
-  const [amountInput, setAmountInput] = useState<string>('');
-  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    interstitialAdManager.setBattleActive(true);
+    return () => {
+      interstitialAdManager.setBattleActive(false);
+    };
+  }, []);
 
   useEffect(() => {
     if (id && user?.id) {
@@ -63,36 +58,7 @@ export default function BossBattleScreen() {
     }
   }, [currentBossObjectives]);
 
-  const handleDevSubmit = async () => {
-    if (!user?.id || !currentBoss || !selectedObjectiveId || !amountInput) return;
-    const amount = parseInt(amountInput, 10);
-    if (isNaN(amount) || amount <= 0) {
-      Alert.alert('Invalid Amount', 'Please enter a valid positive number.');
-      return;
-    }
-
-    setSubmitting(true);
-
-    const obj = currentBossObjectives.find((o) => o.id === selectedObjectiveId);
-    if (!obj) return;
-
-    const submission: ActivitySubmission = {
-      activityType: obj.activity_type as any,
-      amount,
-      objectiveId: obj.id,
-      timestamp: Date.now(),
-    };
-
-    const success = await submitDamage(user.id, submission);
-    setSubmitting(false);
-
-    if (success) {
-      setAmountInput('');
-      // No alert needed, UI will update real-time
-    } else {
-      Alert.alert('Error', 'Failed to submit damage.');
-    }
-  };
+  // Removed handleDevSubmit to prevent dev/self-report mocking.
 
   const isDefeated = currentBoss
     ? currentBoss.current_hp <= 0 || currentBoss.status === 'defeated'
@@ -109,6 +75,31 @@ export default function BossBattleScreen() {
       }),
     };
   });
+
+  // Countdown timer
+  const [timeLeft, setTimeLeft] = useState<string>('');
+
+  useEffect(() => {
+    if (!currentBoss?.end_time) return;
+    const interval = setInterval(() => {
+      const now = new Date().getTime();
+      const end = new Date(currentBoss.end_time).getTime();
+      const distance = end - now;
+
+      if (distance < 0) {
+        clearInterval(interval);
+        setTimeLeft('ENDED');
+        return;
+      }
+
+      const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((distance % (1000 * 60)) / 1000);
+      setTimeLeft(`${h}h ${m}m ${s}s`);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [currentBoss?.end_time]);
 
   if (!currentBoss || (isLoading && !currentBoss)) {
     return (
@@ -138,7 +129,7 @@ export default function BossBattleScreen() {
               <Text style={styles.backBtnText}>← Retreat</Text>
             </Pressable>
             <View style={styles.participantBadge}>
-              <Text style={styles.participantText}>👁️ {leaderboard.length} Hunters</Text>
+              <Text style={styles.participantText}>👁️ {leaderboard.length} Levelers</Text>
             </View>
           </View>
 
@@ -178,13 +169,13 @@ export default function BossBattleScreen() {
               <Text style={[styles.phaseText, isEnraged && { color: colors.semantic.dangerNeon }]}>
                 {phaseName} {isEnraged ? ' (ENRAGED)' : ''}
               </Text>
-              <Text style={styles.timeRemaining}>Time Remaining: 48:00:00</Text>
+              <Text style={styles.timeRemaining}>Time Remaining: {timeLeft || '00:00:00'}</Text>
             </View>
           </Animated.View>
 
-          {/* Action Form (Dev Mode) */}
+          {/* Action Form */}
           <Animated.View entering={FadeInDown.delay(400).duration(600)} style={styles.section}>
-            <SectionHeader title="Launch Attack (Dev Self-Report)" />
+            <SectionHeader title="Launch Attack" />
             <GlassCard padding={16} variant={isDefeated ? 'default' : 'active'}>
               {isDefeated ? (
                 <Text style={styles.defeatedText}>
@@ -192,11 +183,6 @@ export default function BossBattleScreen() {
                 </Text>
               ) : (
                 <View>
-                  <Text style={styles.devNote}>
-                    Development Note: This form mocks the upcoming AI verification. Submissions are
-                    sent securely to the BossEngine RPC.
-                  </Text>
-
                   <View style={styles.objectiveRow}>
                     {currentBossObjectives.map((obj) => (
                       <Pressable
@@ -220,21 +206,18 @@ export default function BossBattleScreen() {
                   </View>
 
                   <View style={styles.inputRow}>
-                    <TextInput
-                      keyboardType="numeric"
-                      placeholder="Amount (e.g. 20 reps / 5 km)"
-                      placeholderTextColor={colors.text.muted}
-                      style={styles.input}
-                      value={amountInput}
-                      onChangeText={setAmountInput}
-                    />
-                    <Button
-                      disabled={!amountInput || submitting}
-                      isLoading={submitting}
-                      onPress={handleDevSubmit}
+                    <Text
+                      style={{
+                        color: '#aaa',
+                        fontStyle: 'italic',
+                        fontSize: 13,
+                        textAlign: 'center',
+                        width: '100%',
+                      }}
                     >
-                      STRIKE
-                    </Button>
+                      Damage is automatically calculated and applied when you complete verified
+                      Workouts in the Dashboard.
+                    </Text>
                   </View>
                 </View>
               )}
@@ -278,12 +261,12 @@ export default function BossBattleScreen() {
 
           {/* Leaderboard */}
           <Animated.View entering={FadeInDown.delay(600).duration(600)} style={styles.section}>
-            <SectionHeader title="Top Hunters" />
+            <SectionHeader title="Top Levelers" />
             <GlassCard padding={0}>
               {leaderboard.length === 0 ? (
                 <View style={{ padding: 24, alignItems: 'center' }}>
                   <Text style={{ color: colors.text.muted, fontFamily: fontFamily.inter.regular }}>
-                    No hunters have dealt damage yet.
+                    No levelers have dealt damage yet.
                   </Text>
                 </View>
               ) : (
@@ -299,7 +282,7 @@ export default function BossBattleScreen() {
                     <View style={styles.lbProfile}>
                       <View style={styles.lbAvatar} />
                       <Text style={styles.lbName}>
-                        {participant.profiles?.username || 'Hunter'}
+                        {participant.profiles?.username || 'Leveler'}
                       </Text>
                     </View>
                     <Text style={styles.lbDamage}>

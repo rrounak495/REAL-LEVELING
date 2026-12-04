@@ -30,6 +30,7 @@ export interface FeedPostRow {
   comments_count: number;
   created_at: string;
   updated_at: string;
+  profiles?: { username: string; avatar_url: string | null };
 }
 
 export type ReactionType = 'fire' | 'power' | 'respect' | 'lightning' | 'heart';

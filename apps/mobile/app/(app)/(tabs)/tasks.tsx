@@ -1,24 +1,21 @@
-/**
- * app/(app)/(tabs)/tasks.tsx — Premium Tasks / Mission Management Screen
- *
- * Sprint 1: UI Foundation + Sprint 2: Bottom Sheet
- * Preserves existing header (Quest Board title, subtitle, stat cards).
- * Everything below the header uses the premium segmented tab layout.
- * "+" FAB opens Add Task bottom sheet. Tapping a card opens Edit mode.
- *
- * No persistence. No Supabase. No CRUD. No stores beyond existing.
- * Pure premium UI foundation matching the approved reference design.
- */
-import { useState, useEffect, useCallback } from 'react';
-import { StyleSheet, View, Text, ScrollView, Pressable } from 'react-native';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  Alert,
+  AppState,
+  type AppStateStatus,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Animated, {
-  FadeInDown,
-  useAnimatedStyle,
-  withSpring,
-  LinearTransition,
-} from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import Animated, { FadeInDown, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { useQueryClient } from '@tanstack/react-query';
 import { StatCard } from '@/components/ui/StatCard';
 import {
   TaskTabs,
@@ -28,93 +25,229 @@ import {
   type TaskTabKey,
   type TaskCardData,
 } from '@/components/tasks';
-import { useTaskStore, getTaskDisplayTime, getTaskDisplayRepeat } from '@/store/task.store';
-import { type CustomTask } from '@/types/task.types';
-import { useMissionStore } from '@/store/mission.store';
-import { useAchievementStore } from '@/store/achievement.store';
+import { MissionCompletionModal } from '@/components/home/mission/MissionCompletionModal';
+
+import { useDashboardStore } from '@/store/dashboard.store';
 import { useAuthStore } from '@/store/auth.store';
+
+import {
+  useActiveTasks,
+  useUpcomingTasks,
+  useCompletedTasks,
+  useCompleteTask,
+} from '@/features/quests/hooks/useMissionQueries';
+import { formatTaskTimeDisplay } from '@/features/quests/utils/resolveTaskReminderDate';
+import { getLocalDayKey, getMsUntilNextMidnight } from '@/utils/dateKey';
+import { type CustomTask } from '@/types/task.types';
 
 import { useLiveProgress } from '@/features/progress/hooks/useLiveProgress';
 import { useBottomTabBarPadding } from '@/components/navigation/FloatingTabBar';
-import { colors, fontFamily, spacing, radius } from '@theme';
+import { colors, fontFamily, spacing, radius, useAppTheme } from '@/theme';
 
+const EMPTY_TASKS: CustomTask[] = [];
 
 // Helper to convert CustomTask to TaskCardData format for the UI
-function mapTaskToCardData(task: CustomTask): TaskCardData {
-  const displayTime = getTaskDisplayTime(task);
+function mapTaskToCardData(task: CustomTask, isCompleting = false): TaskCardData {
   const completedAtTime = task.completedAt
     ? new Date(task.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : undefined;
 
+  const timeDisplay = formatTaskTimeDisplay(task.customTime, task.timeSlot);
+  const notes =
+    typeof task.notes === 'string' && task.notes.trim().length > 0 ? task.notes.trim() : undefined;
+
   return {
     id: task.id,
     title: task.title,
-    xp: task.xp,
-    ...(displayTime ? { time: displayTime } : {}),
-    repeat: getTaskDisplayRepeat(task),
+    xp: task.xp || 10,
+    repeat: task.repeat || 'once',
+    scheduledDate: task.scheduledDate,
+    reminderMode: task.reminderMode || 'notification',
     isCompleted: task.completed,
+    isCompleting,
+    ...(timeDisplay ? { time: timeDisplay } : {}),
+    ...(notes ? { notes } : {}),
     ...(completedAtTime ? { completedAt: completedAtTime } : {}),
   };
 }
 
-// ── Screen ───────────────────────────────────────────────────────────────────
-
 export default function TasksScreen() {
+  const insets = useSafeAreaInsets();
   const bottomPadding = useBottomTabBarPadding();
   const { user } = useAuthStore();
-  const { initialize } = useMissionStore();
-  const { stats, fetchData: fetchAchievementData } = useAchievementStore();
+  const initialize = useDashboardStore((s) => s.initialize);
+  const { colors: themeColors, isLight } = useAppTheme();
 
   useEffect(() => {
     if (user?.id) {
       initialize();
-      fetchAchievementData(user.id);
     }
-  }, [user?.id]);
-  // ── Live Progress Hook (Sprint 5) ──
+  }, [user?.id, initialize]);
+
+  const queryClient = useQueryClient();
+  const [dayKey, setDayKey] = useState(() => getLocalDayKey());
+  const lastDayKeyRef = useRef(getLocalDayKey());
+  const midnightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ── AppState & Local Midnight Rollover ──
+  useEffect(() => {
+    // 1. AppState listener: Check if local calendar day changed upon coming to foreground
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') {
+        const todayKey = getLocalDayKey();
+        if (todayKey !== lastDayKeyRef.current) {
+          lastDayKeyRef.current = todayKey;
+          setDayKey(todayKey);
+          queryClient.invalidateQueries({ queryKey: ['missions'] });
+          queryClient.invalidateQueries({ queryKey: ['progress'] });
+        }
+      }
+    };
+
+    const appStateSub = AppState.addEventListener('change', handleAppStateChange);
+
+    // 2. Midnight Rollover Timer: invalidate automatically at 00:00:01 local midnight
+    const scheduleMidnightTimer = () => {
+      if (midnightTimerRef.current) {
+        clearTimeout(midnightTimerRef.current);
+      }
+      const msUntilMidnight = getMsUntilNextMidnight();
+      midnightTimerRef.current = setTimeout(() => {
+        const nextKey = getLocalDayKey();
+        lastDayKeyRef.current = nextKey;
+        setDayKey(nextKey);
+        queryClient.invalidateQueries({ queryKey: ['missions'] });
+        queryClient.invalidateQueries({ queryKey: ['progress'] });
+        scheduleMidnightTimer();
+      }, msUntilMidnight);
+    };
+
+    scheduleMidnightTimer();
+
+    return () => {
+      appStateSub.remove();
+      if (midnightTimerRef.current) {
+        clearTimeout(midnightTimerRef.current);
+      }
+    };
+  }, [queryClient]);
+
   const liveProgress = useLiveProgress();
 
-  // ── Tab State ──
   const [activeTab, setActiveTab] = useState<TaskTabKey>('mytasks');
 
+  const { data: pendingTasks = EMPTY_TASKS } = useActiveTasks(dayKey);
+  const { data: upcomingTasks = EMPTY_TASKS } = useUpcomingTasks(dayKey);
+  const { data: completedTasks = EMPTY_TASKS } = useCompletedTasks(dayKey);
+  const completeTaskMutation = useCompleteTask();
 
-  const allTasks = useTaskStore((s) => s.tasks);
-  const toggleComplete = useTaskStore((s) => s.toggleComplete);
-  const processDailyReset = useTaskStore((s) => s.processDailyReset);
-
-  const currentDayOfWeek = new Date().getDay();
-  const isWeekday = currentDayOfWeek >= 1 && currentDayOfWeek <= 5;
-  const todayStr = new Date().toLocaleDateString();
-
-  const pendingTasks = allTasks.filter((t) => {
-    if ((t as any).isDeleted) return false;
-    if (t.completed) return false;
-    if (t.repeat === 'weekdays' && !isWeekday) return false;
-    return true;
-  });
-
-  const completedTasks = allTasks.filter((t) => {
-    if ((t as any).isDeleted) return false;
-    if (!t.completed) return false;
-    if (!t.completedAt) return false;
-    const completedDateStr = new Date(t.completedAt).toLocaleDateString();
-    return completedDateStr === todayStr;
-  });
-
-  // ── Auto Reset ──
-  useEffect(() => {
-    processDailyReset();
-  }, [processDailyReset]);
-
-  // ── Bottom Sheet State (Sprint 2 & 3) ──
   const [sheetVisible, setSheetVisible] = useState(false);
   const [editTask, setEditTask] = useState<CustomTask | null>(null);
 
+  const [confirmTaskId, setConfirmTaskId] = useState<string | null>(null);
+  const [submittingTaskId, setSubmittingTaskId] = useState<string | null>(null);
+
   const handleAddPress = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (sheetVisible) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setEditTask(null);
     setSheetVisible(true);
+  }, [sheetVisible]);
+
+  const handleTaskToggle = useCallback(
+    (id: string) => {
+      // 1. Guard against any submission currently in flight
+      if (completeTaskMutation.isPending || submittingTaskId) return;
+
+      // 2. Ensure task is pending (not already completed)
+      const isPending = pendingTasks.some((task: CustomTask) => task.id === id);
+      if (!isPending) return;
+
+      // 3. Open confirmation modal
+      setConfirmTaskId(id);
+    },
+    [completeTaskMutation.isPending, submittingTaskId, pendingTasks],
+  );
+
+  const handleCancelConfirmation = useCallback(() => {
+    setConfirmTaskId(null);
   }, []);
+
+  const handleConfirmCompletion = useCallback(() => {
+    if (!confirmTaskId || submittingTaskId || completeTaskMutation.isPending) return;
+
+    // Verify task is still in pendingTasks before attempting mutation
+    const isStillPending = pendingTasks.some((task: CustomTask) => task.id === confirmTaskId);
+    if (!isStillPending) {
+      setConfirmTaskId(null);
+      return;
+    }
+
+    const taskIdToComplete = confirmTaskId;
+    setSubmittingTaskId(taskIdToComplete);
+    setConfirmTaskId(null);
+
+    completeTaskMutation.mutate(
+      { taskId: taskIdToComplete },
+      {
+        onError: (err: any) => {
+          Alert.alert(
+            'Task Completion Failed',
+            err?.message || 'Could not complete the task. Please try again.',
+          );
+        },
+        onSettled: () => {
+          setSubmittingTaskId(null);
+        },
+      },
+    );
+  }, [confirmTaskId, submittingTaskId, completeTaskMutation, pendingTasks]);
+
+  const handleTaskEdit = useCallback(
+    (id: string) => {
+      if (sheetVisible) return;
+      // Guard against opening editor while task is actively completing
+      if (submittingTaskId === id) return;
+
+      const t =
+        pendingTasks.find((task: CustomTask) => task.id === id) ||
+        upcomingTasks.find((task: CustomTask) => task.id === id) ||
+        completedTasks.find((task: CustomTask) => task.id === id);
+      if (t) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        setEditTask(t);
+        setSheetVisible(true);
+      }
+    },
+    [sheetVisible, pendingTasks, upcomingTasks, completedTasks, submittingTaskId],
+  );
+
+  const handleSheetClose = useCallback(() => {
+    setSheetVisible(false);
+    setEditTask(null);
+  }, []);
+
+  // ── Memoized Task Card Data to prevent unnecessary list re-renders ──
+  const mappedPendingTasks = useMemo(() => {
+    return pendingTasks.map((item: CustomTask) => ({
+      id: item.id,
+      cardData: mapTaskToCardData(item, submittingTaskId === item.id),
+    }));
+  }, [pendingTasks, submittingTaskId]);
+
+  const mappedUpcomingTasks = useMemo(() => {
+    return upcomingTasks.map((item: CustomTask) => ({
+      id: item.id,
+      cardData: mapTaskToCardData(item),
+    }));
+  }, [upcomingTasks]);
+
+  const mappedCompletedTasks = useMemo(() => {
+    return completedTasks.map((item: CustomTask) => ({
+      id: item.id,
+      cardData: mapTaskToCardData(item),
+    }));
+  }, [completedTasks]);
 
   // ── Progress Bar Animation ──
   const progressAnimStyle = useAnimatedStyle(() => {
@@ -126,48 +259,27 @@ export default function TasksScreen() {
     };
   });
 
-  const handleTaskEdit = useCallback(
-    (taskId: string) => {
-      const found = allTasks.find((t) => t.id === taskId);
-      if (found) {
-        setEditTask(found);
-        setSheetVisible(true);
-      }
-    },
-    [allTasks],
-  );
-
-  const handleTaskToggle = useCallback(
-    (taskId: string) => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      toggleComplete(taskId);
-    },
-    [toggleComplete],
-  );
-
-
-
-  const handleSheetClose = useCallback(() => {
-    setSheetVisible(false);
-    setEditTask(null);
-  }, []);
-
   return (
     <>
-      <StatusBar style="light" />
-      <View style={styles.screen}>
+      <StatusBar style={isLight ? 'dark' : 'light'} />
+      <View
+        style={[styles.screen, { paddingTop: insets.top, backgroundColor: themeColors.bg.void }]}
+      >
         <ScrollView
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding + 96 }]}
           showsVerticalScrollIndicator={false}
         >
           {/* ═══ EXISTING HEADER — PRESERVED EXACTLY ═══ */}
           <Animated.View entering={FadeInDown.duration(500)} style={styles.header}>
             <View style={styles.headerRow}>
               <View style={styles.headerTextContainer}>
-                <Text style={styles.headerTitle}>QUEST BOARD</Text>
-                <Text style={styles.headerSubtitle}>{liveProgress.headerCaption}</Text>
+                <Text style={[styles.headerTitle, { color: themeColors.text.primary }]}>
+                  QUEST BOARD
+                </Text>
+                <Text style={[styles.headerSubtitle, { color: themeColors.text.secondary }]}>
+                  {liveProgress.headerCaption}
+                </Text>
               </View>
-
             </View>
           </Animated.View>
 
@@ -176,7 +288,7 @@ export default function TasksScreen() {
             entering={FadeInDown.delay(50).duration(500)}
             style={styles.progressBarContainer}
           >
-            <View style={styles.progressBarTrack}>
+            <View style={[styles.progressBarTrack, isLight && { backgroundColor: '#E2E6EF' }]}>
               <Animated.View style={[styles.progressBarFill, progressAnimStyle]} />
             </View>
           </Animated.View>
@@ -220,58 +332,96 @@ export default function TasksScreen() {
             entering={FadeInDown.duration(300).delay(100)}
             style={styles.contentContainer}
           >
-
-
             {activeTab === 'mytasks' && (
               <View style={styles.listContainer}>
                 <TaskSectionHeader title="MY TASKS" />
-                <Animated.FlatList
-                  ListEmptyComponent={
-                    <View style={styles.premiumEmptyState}>
-                      <Text style={styles.emptyIcon}>📜</Text>
-                      <Text style={styles.emptyTitle}>NO ACTIVE QUESTS</Text>
-                      <Text style={styles.emptyDescription}>
-                        Your quest log is empty. Tap the + button to assign yourself a new
-                        objective.
-                      </Text>
-                    </View>
-                  }
-                  data={pendingTasks}
-                  itemLayoutAnimation={LinearTransition.springify().damping(20)}
-                  keyExtractor={(item) => item.id}
-                  renderItem={({ item }) => (
-                    <TaskCard
-                      task={mapTaskToCardData(item)}
-                      onPress={handleTaskEdit}
-                      onToggle={handleTaskToggle}
-                    />
-                  )}
-                  scrollEnabled={false}
-                />
+                {pendingTasks.length === 0 ? (
+                  <Pressable
+                    accessibilityHint="Tap to create a new task"
+                    accessibilityLabel="No active quests. Tap to assign yourself a new objective."
+                    accessibilityRole="button"
+                    style={({ pressed }) => [
+                      styles.premiumEmptyState,
+                      isLight && { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1' },
+                      pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
+                    ]}
+                    onPress={handleAddPress}
+                  >
+                    <Text style={{ fontSize: 38, marginBottom: 16 }}>📜</Text>
+                    <Text style={[styles.emptyTitle, isLight && { color: '#172033' }]}>
+                      NO ACTIVE QUESTS
+                    </Text>
+                    <Text style={[styles.emptyDescription, isLight && { color: '#536174' }]}>
+                      Your quest log is empty. Tap here or the + button to assign yourself a new
+                      objective.
+                    </Text>
+                  </Pressable>
+                ) : (
+                  mappedPendingTasks.map(
+                    ({ id, cardData }: { id: string; cardData: TaskCardData }) => (
+                      <TaskCard
+                        key={id}
+                        task={cardData}
+                        onPress={handleTaskEdit}
+                        onToggle={handleTaskToggle}
+                      />
+                    ),
+                  )
+                )}
+
+                {mappedUpcomingTasks.length > 0 && (
+                  <View style={styles.upcomingSection}>
+                    <TaskSectionHeader title="UPCOMING" />
+                    {mappedUpcomingTasks.map(
+                      ({ id, cardData }: { id: string; cardData: TaskCardData }) => (
+                        <TaskCard key={id} task={cardData} onPress={handleTaskEdit} />
+                      ),
+                    )}
+                  </View>
+                )}
               </View>
             )}
 
             {activeTab === 'completed' && (
               <View>
                 {/* ═══ COMPLETED DASHBOARD SUMMARY ═══ */}
-                <View style={styles.dashboardSummary}>
-                  <Text style={styles.dashboardTitle}>TODAY'S PROGRESS</Text>
+                <View
+                  style={[
+                    styles.dashboardSummary,
+                    isLight && {
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#E2E6EF',
+                      shadowColor: 'rgba(0,0,0,0.06)',
+                    },
+                  ]}
+                >
+                  <Text style={[styles.dashboardTitle, isLight && { color: '#78869A' }]}>
+                    TODAY'S PROGRESS
+                  </Text>
                   <View style={styles.dashboardGrid}>
                     <View style={styles.dashboardMetric}>
-                      <Text style={styles.dashboardMetricValue}>{completedTasks.length}</Text>
-                      <Text style={styles.dashboardMetricLabel}>Tasks</Text>
+                      <Text style={[styles.dashboardMetricValue, isLight && { color: '#172033' }]}>
+                        {completedTasks.length}
+                      </Text>
+                      <Text style={[styles.dashboardMetricLabel, isLight && { color: '#536174' }]}>
+                        Tasks
+                      </Text>
                     </View>
                     <View style={styles.dashboardMetric}>
-                      <Text style={styles.dashboardMetricValue}>
-                        {liveProgress.completedToday - completedTasks.length}
+                      <Text style={[styles.dashboardMetricValue, isLight && { color: '#172033' }]}>
+                        {liveProgress.completedToday}
                       </Text>
-                      <Text style={styles.dashboardMetricLabel}>Missions</Text>
+                      <Text style={[styles.dashboardMetricLabel, isLight && { color: '#536174' }]}>
+                        Missions
+                      </Text>
                     </View>
                     <View style={styles.dashboardMetric}>
                       <Text style={[styles.dashboardMetricValue, { color: colors.purple[300] }]}>
                         +{liveProgress.xpEarnedToday}
                       </Text>
-                      <Text style={styles.dashboardMetricLabel}>XP Earned</Text>
+                      <Text style={[styles.dashboardMetricLabel, isLight && { color: '#536174' }]}>
+                        XP Earned
+                      </Text>
                     </View>
                     <View style={styles.dashboardMetric}>
                       <Text
@@ -279,55 +429,77 @@ export default function TasksScreen() {
                       >
                         {Math.round(liveProgress.completionPercentage)}%
                       </Text>
-                      <Text style={styles.dashboardMetricLabel}>Completion</Text>
+                      <Text style={[styles.dashboardMetricLabel, isLight && { color: '#536174' }]}>
+                        Completion
+                      </Text>
                     </View>
                   </View>
                 </View>
 
                 <TaskSectionHeader title="COMPLETED ITEMS" />
-                <Animated.FlatList
-                  ListEmptyComponent={
-                    <View style={styles.premiumEmptyState}>
-                      <Text style={styles.emptyIcon}>⚔️</Text>
-                      <Text style={styles.emptyTitle}>THE DAY IS STILL YOUNG</Text>
-                      <Text style={styles.emptyDescription}>
-                        Every great hunter starts with a single completed mission. Begin your
-                        training.
-                      </Text>
-                    </View>
-                  }
-                  data={completedTasks}
-                  initialNumToRender={10}
-                  itemLayoutAnimation={LinearTransition.springify().damping(20)}
-                  keyExtractor={(item) => item.id}
-                  renderItem={({ item }) => (
-                    <TaskCard
-                      task={mapTaskToCardData(item)}
-                      onPress={handleTaskEdit}
-                      onToggle={handleTaskToggle}
-                    />
-                  )}
-                  scrollEnabled={false}
-                />
+                {completedTasks.length === 0 ? (
+                  <View
+                    style={[
+                      styles.premiumEmptyState,
+                      isLight && { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1' },
+                    ]}
+                  >
+                    <Text style={{ fontSize: 38, marginBottom: 16 }}>⚔️</Text>
+                    <Text style={[styles.emptyTitle, isLight && { color: '#172033' }]}>
+                      THE DAY IS STILL YOUNG
+                    </Text>
+                    <Text style={[styles.emptyDescription, isLight && { color: '#536174' }]}>
+                      Every great leveler starts with a single completed mission. Begin your
+                      training.
+                    </Text>
+                  </View>
+                ) : (
+                  mappedCompletedTasks.map(
+                    ({ id, cardData }: { id: string; cardData: TaskCardData }) => (
+                      <TaskCard key={id} task={cardData} onPress={handleTaskEdit} />
+                    ),
+                  )
+                )}
               </View>
             )}
           </Animated.View>
         </ScrollView>
 
-        {/* ═══ FAB "+" Button (Absolute) ═══ */}
-        <View style={[styles.fabContainer, { bottom: bottomPadding }]}>
+        {/* ═══ FAB "+" Button (Always visible on top of tasks and tab bar) ═══ */}
+        <View
+          pointerEvents="box-none"
+          style={[styles.fabContainer, { bottom: bottomPadding + 16 }]}
+        >
           <Pressable
             accessibilityLabel="Add new task"
             accessibilityRole="button"
-            style={styles.fab}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            style={({ pressed }) => [
+              styles.fabWrapper,
+              pressed && { transform: [{ scale: 0.92 }], opacity: 0.9 },
+            ]}
             onPress={handleAddPress}
           >
-            <Text style={styles.fabIcon}>+</Text>
+            <LinearGradient
+              colors={isLight ? ['#8B5CF6', '#7138D4'] : ['#A855F7', '#7C3AED']}
+              end={{ x: 1, y: 1 }}
+              start={{ x: 0, y: 0 }}
+              style={styles.fab}
+            >
+              <Ionicons color="#FFFFFF" name="add" size={32} />
+            </LinearGradient>
           </Pressable>
         </View>
 
         {/* ═══ BOTTOM SHEET (Sprint 2) ═══ */}
         <TaskBottomSheet editTask={editTask} visible={sheetVisible} onClose={handleSheetClose} />
+
+        {/* ═══ MISSION COMPLETION CONFIRMATION MODAL ═══ */}
+        <MissionCompletionModal
+          visible={confirmTaskId !== null}
+          onCancel={handleCancelConfirmation}
+          onConfirm={handleConfirmCompletion}
+        />
       </View>
     </>
   );
@@ -342,7 +514,8 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: spacing.screenHorizontal,
-    paddingTop: 56,
+    paddingTop: 16,
+    paddingBottom: 120,
   },
 
   // ── Header (Preserved) ──
@@ -411,6 +584,9 @@ const styles = StyleSheet.create({
   listContainer: {
     paddingBottom: spacing.screenVertical,
   },
+  upcomingSection: {
+    marginTop: spacing.sectionGap,
+  },
 
   // ── Completed Dashboard (Sprint 5) ──
   dashboardSummary: {
@@ -460,10 +636,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 40,
     paddingHorizontal: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+    backgroundColor: 'rgba(20, 16, 38, 0.6)',
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(168, 85, 247, 0.25)',
     borderStyle: 'dashed',
     marginTop: 8,
   },
@@ -490,28 +666,27 @@ const styles = StyleSheet.create({
   // ── FAB (Sprint 2) ──
   fabContainer: {
     position: 'absolute',
-    right: 24,
-    zIndex: 10,
+    right: 20,
+    zIndex: 999,
+    elevation: 20,
+  },
+  fabWrapper: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    shadowColor: '#8B5CF6',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    elevation: 12,
   },
   fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.purple[600],
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.purple[500],
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-    elevation: 6,
-    borderWidth: 1,
-    borderColor: colors.purple[400],
-  },
-  fabIcon: {
-    fontSize: 26,
-    color: '#FFFFFF',
-    fontWeight: '300',
-    marginTop: -1,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
   },
 });

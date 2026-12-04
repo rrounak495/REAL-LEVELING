@@ -1,54 +1,55 @@
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 
 import {
   HomeHeaderSection,
   GoalSection,
-  SystemSection,
   ProgressSection,
   MissionBoardSection,
 } from '@/components/home';
-import { RewardOverlay } from '@/components/system/RewardOverlay';
+import { StreakRecoveryModal } from '@/components/system/StreakRecoveryModal';
 import { useDashboardStore } from '@/store';
 import { useBottomTabBarPadding } from '@/components/navigation/FloatingTabBar';
+import { useRouter } from 'expo-router';
+import { useAppTheme } from '@/theme';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const bottomPadding = useBottomTabBarPadding();
+  const { colors: themeColors, isLight } = useAppTheme();
 
-  const {
-    goal,
-    goalProgress,
-    progressData,
-    missionBoardData,
-    systemMessage,
-    hunterProfile,
-    focusMissionId,
-    initialize,
-    startMission,
-    pauseMission,
-    resumeMission,
-    completeMission,
-    updateMissionProgress,
-    editGoal,
-  } = useDashboardStore();
+  const goal = useDashboardStore((s) => s.goal);
+  const goalProgress = useDashboardStore((s) => s.goalProgress);
+  const progressData = useDashboardStore((s) => s.progressData);
+  const missionBoardData = useDashboardStore((s) => s.missionBoardData);
+  const hunterProfile = useDashboardStore((s) => s.hunterProfile);
+  const streakState = useDashboardStore((s) => s.streakState);
+  const streakHistoryDates = useDashboardStore((s) => s.streakHistoryDates);
+  const initialize = useDashboardStore((s) => s.initialize);
+  const startMission = useDashboardStore((s) => s.startMission);
+  const pauseMission = useDashboardStore((s) => s.pauseMission);
+  const resumeMission = useDashboardStore((s) => s.resumeMission);
+  const completeMission = useDashboardStore((s) => s.completeMission);
+  const updateMissionProgress = useDashboardStore((s) => s.updateMissionProgress);
 
   useEffect(() => {
     initialize();
   }, [initialize]);
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <StatusBar style="light" />
+    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: themeColors.bg.void }]}>
+      <StatusBar style={isLight ? 'dark' : 'light'} />
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding + 36 }]}
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         {/* Phase 3 — Header */}
         <HomeHeaderSection
+          onAvatarPress={() => router.push('/(app)/(tabs)/profile')}
           {...(hunterProfile?.level !== undefined ? { hunterLevel: hunterProfile.level } : {})}
           {...(hunterProfile?.xp !== undefined ? { currentXp: hunterProfile.xp } : {})}
           {...(hunterProfile?.xpRequired !== undefined
@@ -61,11 +62,9 @@ export default function HomeScreen() {
           <GoalSection
             {...(goal ? { goal } : {})}
             {...(goalProgress ? { progress: goalProgress } : {})}
-            onEditPress={() => {
-              if (goal?.id) editGoal(goal.id);
-            }}
+            streakHistoryDates={streakHistoryDates}
+            streakState={streakState}
           />
-          <SystemSection {...(systemMessage ? { data: systemMessage } : {})} />
           <ProgressSection {...(progressData ? { data: progressData } : {})} />
           <MissionBoardSection
             {...(missionBoardData ? { data: missionBoardData } : {})}
@@ -74,11 +73,11 @@ export default function HomeScreen() {
             onResume={resumeMission}
             onStart={startMission}
             onUpdateProgress={updateMissionProgress}
-            onViewDetails={(id) => console.log('view', id)}
+            onViewDetails={(id) => router.push(`/mission/${id}`)}
           />
         </View>
       </ScrollView>
-      <RewardOverlay />
+      <StreakRecoveryModal />
     </View>
   );
 }

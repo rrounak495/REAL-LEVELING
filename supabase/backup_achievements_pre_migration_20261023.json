@@ -1,0 +1,63 @@
+{
+  "snapshot_timestamp": "2026-10-23T18:43:16Z",
+  "project_id": "xshqlmiavazspsxmjsvk",
+  "table": "public.achievements",
+  "records_count": 5,
+  "records": [
+    {
+      "id": "b1842a32-adef-455b-befb-19c690e241e7",
+      "name": "Level 10",
+      "description": "Reach level 10",
+      "requirement_type": "current_level",
+      "requirement_value": 10,
+      "xp_reward": 0,
+      "coin_reward": 500,
+      "gem_reward": 0,
+      "created_at": "2026-07-31 18:21:21.043606+00"
+    },
+    {
+      "id": "e5bce8fe-e2fa-437d-9b61-b675ddee62c0",
+      "name": "7 Day Streak",
+      "description": "Maintain a 7 day streak",
+      "requirement_type": "longest_streak",
+      "requirement_value": 7,
+      "xp_reward": 500,
+      "coin_reward": 200,
+      "gem_reward": 0,
+      "created_at": "2026-07-31 18:21:21.043606+00"
+    },
+    {
+      "id": "c09a9133-7a50-411a-80c3-3a6d291a3a09",
+      "name": "100 Push-ups",
+      "description": "Complete 100 push-ups total",
+      "requirement_type": "total_pushups",
+      "requirement_value": 100,
+      "xp_reward": 100,
+      "coin_reward": 50,
+      "gem_reward": 0,
+      "created_at": "2026-07-31 18:21:21.043606+00"
+    },
+    {
+      "id": "6ee42870-fdc2-44b1-8ce6-41d7dde9ce89",
+      "name": "10 KM Run",
+      "description": "Run a total distance of 10 KM",
+      "requirement_type": "total_running_distance",
+      "requirement_value": 10,
+      "xp_reward": 300,
+      "coin_reward": 100,
+      "gem_reward": 0,
+      "created_at": "2026-07-31 18:21:21.043606+00"
+    },
+    {
+      "id": "93bd788d-73e4-438a-b2f6-7edb9d3b3d2f",
+      "name": "500 Squats",
+      "description": "Complete 500 squats total",
+      "requirement_type": "total_squats",
+      "requirement_value": 500,
+      "xp_reward": 500,
+      "coin_reward": 200,
+      "gem_reward": 0,
+      "created_at": "2026-07-31 18:21:21.043606+00"
+    }
+  ]
+}

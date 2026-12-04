@@ -1,95 +1,129 @@
 import React from 'react';
 import { StyleSheet, View, Text, Image } from 'react-native';
 import { CheckCircle2 } from 'lucide-react-native';
-import { colors, fontFamily } from '@theme';
+import { useTheme, fontFamily } from '@theme';
+
+const CARD_RADIUS = 16;
+const ICON_SIZE = 48;
+const ICON_RADIUS = 12;
 
 export function FooterCard() {
+  const { colors, isLight } = useTheme();
+
   return (
-    <View style={styles.container}>
-      <View style={styles.leftSection}>
-        <View style={styles.iconContainer}>
-          <Image 
-            source={require('../../../../assets/images/footer_logo.png')} 
-            style={styles.logoImage} 
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: isLight ? '#FFFFFF' : '#13111C',
+          borderColor: isLight ? '#E2E6EF' : 'rgba(255, 255, 255, 0.08)',
+        },
+      ]}
+    >
+      <View style={styles.left}>
+        <View
+          style={[
+            styles.iconBox,
+            {
+              backgroundColor: isLight ? '#F6F7FB' : 'rgba(255, 255, 255, 0.04)',
+            },
+          ]}
+        >
+          <Image
             resizeMode="contain"
+            source={require('../../../../assets/images/footer_logo.webp')}
+            style={styles.logo}
           />
         </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.appName}>REAL LEVELING</Text>
-          <Text style={styles.version}>Version 1.0.0</Text>
+        <View style={styles.textBox}>
+          <Text numberOfLines={1} style={[styles.appName, { color: colors.text.primary }]}>
+            REAL LEVELING
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[styles.version, { color: isLight ? '#536174' : colors.text.secondary }]}
+          >
+            Version 1.0.0
+          </Text>
         </View>
       </View>
-      <View style={styles.rightSection}>
-        <Text style={styles.statusText} numberOfLines={1} adjustsFontSizeToFit>
-          You are up to date
+
+      <View style={[styles.pill, isLight && styles.pillLight]}>
+        <CheckCircle2 color={isLight ? '#15803D' : '#4ADE80'} size={14} />
+        <Text numberOfLines={1} style={[styles.pillText, isLight && styles.pillTextLight]}>
+          Up to date
         </Text>
-        <CheckCircle2 size={16} color="#22C55E" style={{ flexShrink: 0 }} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: CARD_RADIUS,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    marginBottom: 16,
-    padding: 16,
+    height: 80,
   },
-  leftSection: {
+  left: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    paddingRight: 8,
   },
-  iconContainer: {
-    marginRight: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  iconBox: {
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    borderRadius: ICON_RADIUS,
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: 16,
+    flexShrink: 0,
   },
-  logoImage: {
-    width: '100%',
-    height: '100%',
+  logo: {
+    width: '70%',
+    height: '70%',
   },
-  textContainer: {
+  textBox: {
+    flex: 1,
     justifyContent: 'center',
-    flexShrink: 1,
   },
   appName: {
     fontFamily: fontFamily.inter.bold,
-    fontSize: 14,
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
+    fontSize: 15,
+    letterSpacing: 0.2,
+    lineHeight: 20,
     marginBottom: 2,
   },
   version: {
     fontFamily: fontFamily.inter.regular,
     fontSize: 12,
-    color: '#9CA3AF',
   },
-  rightSection: {
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexShrink: 0,
-    maxWidth: '40%',
-    justifyContent: 'flex-end',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(74, 222, 128, 0.25)',
   },
-  statusText: {
-    fontFamily: fontFamily.inter.regular,
-    fontSize: 12,
-    color: '#22C55E',
-    marginRight: 6,
-    flexShrink: 1,
+  pillLight: {
+    backgroundColor: '#DCFCE7',
+    borderColor: '#86EFAC',
+  },
+  pillText: {
+    fontFamily: fontFamily.inter.semiBold,
+    fontSize: 11,
+    color: '#4ADE80',
+    letterSpacing: 0.3,
+  },
+  pillTextLight: {
+    color: '#15803D',
   },
 });
-

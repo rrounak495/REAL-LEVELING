@@ -1,97 +1,88 @@
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
-import { colors } from '@/theme/colors';
-import { useInventoryStore } from '@/store/inventory.store';
-import { useAuthStore } from '@/store/auth.store';
-import { InventoryCard } from '@/components/inventory/InventoryCard';
-import { CategoryTabs } from '@/components/common/CategoryTabs';
-import { FilterBar } from '@/components/common/FilterBar';
-import { EmptyState } from '@/components/common/EmptyState';
-import { AvatarPreview } from '@/components/common/AvatarPreview';
-import { type InventoryItem } from '@/types/inventory.types';
-
-const CATEGORIES = [
-  'All',
-  'Helmet',
-  'Hair',
-  'Face',
-  'Armor',
-  'Weapon',
-  'Gloves',
-  'Boots',
-  'Ring',
-  'Aura',
-  'Background',
-  'ProfileFrame',
-  'Title',
-  'Animation',
-];
+import React from 'react';
+import { StyleSheet, View, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '@/theme';
+import { useInventoryRewards } from '@/hooks/useInventoryRewards';
+import { InventoryHeader } from '@/features/inventory/components/InventoryHeader';
+import { CurrencyBalanceBar } from '@/features/progression/components/CurrencyBalanceBar';
+import { InventoryHeroBanner } from '@/features/inventory/components/InventoryHeroBanner';
+import { InventoryLevelProgressCard } from '@/features/inventory/components/InventoryLevelProgressCard';
+import { InventoryRankBatchesSection } from '@/features/inventory/components/InventoryRankBatchesSection';
+import { InventoryMilestoneProgressCard } from '@/features/inventory/components/InventoryMilestoneProgressCard';
+import { InventoryFooterPill } from '@/features/inventory/components/InventoryFooterPill';
 
 export function InventoryScreen() {
-  const { items, isLoading, fetchInventory, equipItem } = useInventoryStore();
-  const userId = useAuthStore((state) => state.user?.id);
-
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    if (userId) {
-      fetchInventory(userId);
-    }
-  }, [userId, fetchInventory]);
-
-  const filteredItems = items.filter((item) => {
-    const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  const handleItemPress = (item: InventoryItem) => {
-    if (userId) {
-      equipItem(userId, item.category, item.id);
-    }
-  };
+  const insets = useSafeAreaInsets();
+  const { isLight } = useTheme();
+  const {
+    currentLevel,
+    isLoading,
+    isRefetching,
+    refetch,
+    rankMilestones,
+    totalRankDiamondsEarned,
+    maxRankDiamonds,
+    isLoadingRankMilestones,
+    claimRankMilestone,
+    claimingRankCode,
+  } = useInventoryRewards();
 
   return (
-    <View style={styles.container}>
-      {/* Live Avatar Preview Section */}
-      <View style={styles.previewSection}>
-        <AvatarPreview />
-      </View>
+    <View
+      style={[
+        styles.container,
+        { paddingTop: insets.top },
+        isLight && { backgroundColor: '#F6F7FB' },
+      ]}
+    >
+      {/* 1. Header (Back, Title, Subtitle, Settings) */}
+      <InventoryHeader />
 
-      {/* Filter Section */}
-      <View style={styles.filterSection}>
-        <CategoryTabs
-          categories={CATEGORIES}
-          selectedCategory={selectedCategory}
-          onSelect={setSelectedCategory}
-        />
-        <FilterBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-      </View>
-
-      {/* Grid Section */}
-      {isLoading ? (
+      {isLoading && !currentLevel ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator color={colors.purple.neon} size="large" />
+          <ActivityIndicator color="#A855F7" size="large" />
         </View>
       ) : (
-        <FlatList
-          ListEmptyComponent={
-            <EmptyState
-              message={
-                searchQuery
-                  ? 'Try a different search term'
-                  : "You haven't acquired any items in this category yet."
-              }
-              title={searchQuery ? 'No matching items' : 'Inventory Empty'}
+        <ScrollView
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 24 }]}
+          refreshControl={
+            <RefreshControl
+              colors={['#A855F7']}
+              progressBackgroundColor={isLight ? '#FFFFFF' : '#0E0D1E'}
+              refreshing={isRefetching}
+              tintColor="#A855F7"
+              onRefresh={refetch}
             />
           }
-          contentContainerStyle={styles.gridContent}
-          data={filteredItems}
-          keyExtractor={(item) => item.id}
-          numColumns={3}
-          renderItem={({ item }) => <InventoryCard item={item} onPress={handleItemPress} />}
-        />
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Currency Balance Bar (Coins & Diamonds) */}
+          <View style={styles.balanceRow}>
+            <CurrencyBalanceBar />
+          </View>
+
+          {/* 2. Mystery Gifts Hero Banner */}
+          <InventoryHeroBanner />
+
+          {/* 3. Current Rank & Batch Card */}
+          <InventoryLevelProgressCard currentLevel={currentLevel} />
+
+          {/* 4. Rank Batches Section (R1–R8) */}
+          <InventoryRankBatchesSection
+            claimingRankCode={claimingRankCode}
+            isLoadingStatus={isLoadingRankMilestones}
+            maxRankDiamonds={maxRankDiamonds}
+            rankMilestones={rankMilestones}
+            totalRankDiamondsEarned={totalRankDiamondsEarned}
+            onClaimRankReward={claimRankMilestone}
+          />
+
+          {/* 5. Reward Progress Callout Card */}
+          <InventoryMilestoneProgressCard currentLevel={currentLevel} />
+
+          {/* 6. Motivational Bottom Pill */}
+          <InventoryFooterPill />
+        </ScrollView>
       )}
     </View>
   );
@@ -100,24 +91,20 @@ export function InventoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg.base,
-  },
-  previewSection: {
-    height: 300,
-    backgroundColor: colors.bg.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.bg.elevated,
-  },
-  filterSection: {
-    backgroundColor: colors.bg.base,
-    zIndex: 1,
-  },
-  gridContent: {
-    padding: 10,
+    backgroundColor: '#070714',
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 4,
+  },
+  balanceRow: {
+    alignItems: 'flex-end',
+    marginBottom: 10,
+    marginTop: 2,
   },
 });

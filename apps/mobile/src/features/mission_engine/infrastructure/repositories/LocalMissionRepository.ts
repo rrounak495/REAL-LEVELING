@@ -37,7 +37,24 @@ export class LocalMissionRepository implements IMissionRepository {
   async getActiveMissions(userId: string): Promise<MissionEntity[]> {
     const allData = await this.getStoredMissions();
     const userMissions = allData[userId] || [];
-    return userMissions;
+    return userMissions.filter(
+      (m) =>
+        m.status === 'IN_PROGRESS' &&
+        ((m as any).missionType === 'system' ||
+          (m as any).mission_type === 'system' ||
+          m.type === 'CORE'),
+    );
+  }
+
+  async getTodayMissions(userId: string): Promise<MissionEntity[]> {
+    const allData = await this.getStoredMissions();
+    const userMissions = allData[userId] || [];
+    return userMissions.filter(
+      (m) =>
+        (m as any).missionType === 'system' ||
+        (m as any).mission_type === 'system' ||
+        m.type === 'CORE',
+    );
   }
 
   async getMissionsByCategory(userId: string, category: MissionCategory): Promise<MissionEntity[]> {
@@ -64,6 +81,12 @@ export class LocalMissionRepository implements IMissionRepository {
 
     allData[userId] = [...userMissions, ...newMissions];
     await this.saveStoredMissions(allData);
+  }
+
+  // eslint-disable-next-line unused-imports/no-unused-vars
+  async generateDailyMissionsRPC(userId: string, experienceLevel: string): Promise<void> {
+    // Stub for local
+    return Promise.resolve();
   }
 
   async updateMission(mission: MissionEntity): Promise<void> {
@@ -94,5 +117,30 @@ export class LocalMissionRepository implements IMissionRepository {
 
     allData[userId] = userMissions;
     await this.saveStoredMissions(allData);
+  }
+
+  async completeMissionRPC(
+    userId: string,
+    missionId: string,
+    _proofType?: string,
+    _proofUrl?: string,
+    _proofText?: string,
+  ): Promise<any> {
+    // Local implementation: mark mission completed in AsyncStorage.
+    // The Supabase implementation uses the secure complete_mission RPC.
+    const allData = await this.getStoredMissions();
+    const userMissions = allData[userId] || [];
+    const index = userMissions.findIndex((m) => m.id === missionId);
+    if (index !== -1) {
+      const mission = userMissions[index]!;
+      userMissions[index] = {
+        ...mission,
+        status: 'COMPLETED' as any,
+        updatedAt: new Date().toISOString(),
+      };
+      allData[userId] = userMissions;
+      await this.saveStoredMissions(allData);
+    }
+    return { success: true };
   }
 }

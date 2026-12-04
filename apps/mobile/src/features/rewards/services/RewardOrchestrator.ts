@@ -1,207 +1,157 @@
 /**
  * src/features/rewards/services/RewardOrchestrator.ts
  */
-import { type MissionRow } from '@/db/repositories/supabase/MissionRepository';
-import { ProgressionService } from '@/features/progression/services/ProgressionService';
-import { StreakService } from '@/features/achievements/services/StreakService';
+
 import { AchievementService } from '@/features/achievements/services/AchievementService';
-import { repositories } from '@/db/repositories';
 import { usePopupStore } from '@/store/popup.store';
 import { useProgressionStore } from '@/store/progression.store';
-import { MissionCategory } from '@/features/quests/engines/MissionGenerator';
+import { useRewardStore } from '@/store/reward.store';
 
 export class RewardOrchestrator {
   /**
    * Called when a mission is successfully claimed by the user.
    * Processes all rewards, bonuses, stat updates, and popup queues sequentially.
+   *
+   * UX Rules:
+   * 1. Task/Mission completion displays exactly ONE premium centered XP animation (+X XP).
+   * 2. Large top "MISSION COMPLETE!" overlay is disabled for task completion.
+   * 3. Level-up animation is triggered only when server confirms an actual level change.
+   * 4. Task completion grants 0 coins; level-ups award +5 coins per level.
+   * 5. Achievement unlocks still route to popupStore.
    */
-  static async processMissionClaim(userId: string, mission: MissionRow, isPerfectDay: boolean) {
+  static async processMissionClaim(userId: string, missionResult: any) {
     const popupStore = usePopupStore.getState();
+    const rewardStore = useRewardStore.getState();
 
-    // 1. Grant Base XP & Coins
-    let totalXpGained = mission.xp_reward;
-    let totalCoinsGained = mission.coin_reward;
-    let totalGemsGained = 0;
-
-    await ProgressionService.grantXp(mission.xp_reward);
-    if (mission.coin_reward > 0) {
-      await ProgressionService.grantCurrency('coins', mission.coin_reward);
+    if (!missionResult || !missionResult.success) {
+      console.warn('[RewardOrchestrator] Invalid mission result:', missionResult);
+      return;
     }
 
-    // Queue Base Reward Popups
-    if (mission.xp_reward > 0) {
-      popupStore.enqueue({
-        type: 'xp_gain',
-        title: 'Mission Complete!',
-        amount: mission.xp_reward,
-      });
-    }
-    if (mission.coin_reward > 0) {
-      popupStore.enqueue({ type: 'coin_gain', title: 'Coins Earned', amount: mission.coin_reward });
-    }
+    const isDuplicate =
+      missionResult.duplicate ||
+      missionResult.alreadyCompleted ||
+      missionResult.already_completed ||
+      missionResult.message === 'Already completed';
 
-    // Log to History
-    await repositories.rewardsHistory.logReward({
-      user_id: userId,
-      reward_type: 'mission_claim',
-      source: mission.mission_type,
-      source_id: mission.id,
-      xp: mission.xp_reward,
-      coins: mission.coin_reward,
-      gems: 0,
-    });
-
-    // 2. Update User Stats (for Achievements)
-    await this.incrementStatsBasedOnMission(userId, mission);
-
-    // 3. Process Streak
-    const streakData = await StreakService.updateStreakOnMissionClaim(userId);
-
-    // Check for Streak Milestones (e.g., every 7 days)
-    if (
-      streakData.streakIncreased &&
-      streakData.currentStreak > 1 &&
-      streakData.currentStreak % 7 === 0
-    ) {
-      const streakBonusXp = 500;
-      const streakBonusCoins = 100;
-
-      await ProgressionService.grantXp(streakBonusXp);
-      await ProgressionService.grantCurrency('coins', streakBonusCoins);
-
-      popupStore.enqueue({
-        type: 'xp_gain',
-        title: `${streakData.currentStreak} Day Streak Bonus!`,
-        amount: streakBonusXp,
-      });
-
-      await repositories.rewardsHistory.logReward({
-        user_id: userId,
-        reward_type: 'streak_bonus',
-        source: 'streak',
-        xp: streakBonusXp,
-        coins: streakBonusCoins,
-      });
-
-      totalXpGained += streakBonusXp;
-      totalCoinsGained += streakBonusCoins;
+    if (isDuplicate) {
+      console.log('[RewardOrchestrator] Mission already completed. Skipping reward presentation.');
+      return;
     }
 
-    // 4. Perfect Completion Bonus
-    if (isPerfectDay) {
-      const perfectBonusXp = 300;
-      const perfectBonusGems = 10;
+    const {
+      base_xp_awarded,
+      total_xp_gained,
+      streak_bonus_xp,
+      perfect_day_bonus_xp,
+      leveled_up,
+      current_level,
+      new_level,
+    } = missionResult;
 
-      await ProgressionService.grantXp(perfectBonusXp);
-      await ProgressionService.grantCurrency('gems', perfectBonusGems);
+    // 1. Present single, centered, non-intrusive XP reward animation
+    const actualXpAwarded =
+      (base_xp_awarded ?? total_xp_gained ?? missionResult.xp_granted ?? 0) +
+      (streak_bonus_xp ?? 0) +
+      (perfect_day_bonus_xp ?? 0);
 
-      popupStore.enqueue({
-        type: 'gem_gain',
-        title: 'Perfect Day Bonus!',
-        amount: perfectBonusGems,
+    if (actualXpAwarded > 0) {
+      rewardStore.enqueueReward({
+        type: 'XP',
+        title: 'Task Completed',
+        priority: 10, // Higher priority so XP displays first before level up
+        payload: { amount: actualXpAwarded },
       });
-
-      await repositories.rewardsHistory.logReward({
-        user_id: userId,
-        reward_type: 'perfect_day_bonus',
-        source: 'daily_completion',
-        xp: perfectBonusXp,
-        gems: perfectBonusGems,
-      });
-
-      totalXpGained += perfectBonusXp;
-      totalGemsGained += perfectBonusGems;
     }
 
-    // 5. Check Achievement Unlocks
+    // 2. Compact Level-Up presentation (if genuine level change occurred)
+    const effectiveNewLevel = new_level ?? current_level;
+    if (leveled_up && effectiveNewLevel) {
+      const oldLevel =
+        missionResult.old_level ??
+        (typeof effectiveNewLevel === 'number' ? effectiveNewLevel - 1 : 1);
+
+      rewardStore.enqueueReward({
+        type: 'LEVEL_UP',
+        title: 'Level Up',
+        priority: 5, // Plays sequentially after XP
+        payload: {
+          oldLevel,
+          newLevel: effectiveNewLevel,
+          overflowXp: missionResult.total_xp ?? 0,
+        },
+      });
+    }
+
+    // 2b. Process Newly Unlocked Rank Milestone Diamonds (+5 Diamonds per rank R1-R8)
+    if (Array.isArray(missionResult.unlocked_ranks) && missionResult.unlocked_ranks.length > 0) {
+      for (const rankUnlock of missionResult.unlocked_ranks) {
+        const diamondsEarned = Number(rankUnlock?.diamonds_awarded ?? 0);
+        if (diamondsEarned > 0) {
+          popupStore.enqueue({
+            type: 'rank_up',
+            title: 'Rank Milestone Unlocked!',
+            subtitle: `${rankUnlock.rank_code} ${rankUnlock.rank_name} • +${diamondsEarned} Diamonds 💎`,
+            amount: diamondsEarned,
+          });
+        }
+      }
+    }
+
+    // 3. Process Achievement Unlocks (Authoritative from complete_mission RPC or fallback evaluation)
     const progState = useProgressionStore.getState();
-    const unlockedAchievements = await AchievementService.evaluateAchievements(
-      userId,
-      progState.currentLevel,
-      progState.currentRank,
-    );
+    if (Array.isArray(missionResult.unlocked_achievements)) {
+      for (const ach of missionResult.unlocked_achievements) {
+        const isLevel10 =
+          ((ach as any).requirement_type === 'current_level' &&
+            (ach as any).requirement_value === 10) ||
+          (ach as any).name?.toLowerCase().includes('level 10');
+        const authoritativeXp = isLevel10 ? 50 : (ach as any).xp_reward || 100;
 
-    // If achievements were unlocked, they enqueue their own popups and log to history.
-    if (unlockedAchievements && unlockedAchievements.length > 0) {
-      for (const ach of unlockedAchievements) {
-        if (ach.xp_reward > 0) await ProgressionService.grantXp(ach.xp_reward);
-        if (ach.coin_reward > 0) await ProgressionService.grantCurrency('coins', ach.coin_reward);
-        if (ach.gem_reward > 0) await ProgressionService.grantCurrency('gems', ach.gem_reward);
+        popupStore.enqueue({
+          type: 'achievement_unlock',
+          title: 'Achievement Unlocked!',
+          subtitle: (ach as any).name,
+          amount: authoritativeXp,
+        });
+
+        // Achievements strictly NEVER award Coins or Gems
+
+        if ((ach as any).title_item_id || (ach as any).item_reward_id) {
+          popupStore.enqueue({ type: 'item_unlock', title: 'Title Unlocked', amount: 1 });
+        }
       }
+    } else {
+      // AchievementService.evaluateAchievements evaluates and enqueues 'achievement_unlock' popups directly
+      await AchievementService.evaluateAchievements(
+        userId,
+        effectiveNewLevel || progState.currentLevel,
+        progState.currentRank,
+      );
     }
 
-    // 6. Level Up & Rank Up Checks
-    // ProgressionService automatically handles level up / rank up logic internally via remote sync,
-    // but we can check if the level actually changed.
-    const oldLevel = progState.currentLevel;
-    const oldRank = progState.currentRank;
-
-    // Refresh progression state from DB to get accurate post-reward numbers
-    await progState.fetchFromRemote();
-    const newProgState = useProgressionStore.getState();
-
-    if (newProgState.currentLevel > oldLevel) {
-      popupStore.enqueue({
-        type: 'level_up',
-        title: 'LEVEL UP!',
-        subtitle: `Level ${newProgState.currentLevel}`,
+    // 4. Synchronize progression state immediately from server authoritative numbers
+    if (
+      missionResult.total_xp !== undefined ||
+      missionResult.current_coins !== undefined ||
+      missionResult.current_diamonds !== undefined
+    ) {
+      useProgressionStore.setState({
+        ...(typeof missionResult.total_xp === 'number' && { totalXp: missionResult.total_xp }),
+        ...(typeof effectiveNewLevel === 'number' && { currentLevel: effectiveNewLevel }),
+        ...(typeof missionResult.current_coins === 'number' && {
+          coins: missionResult.current_coins,
+        }),
+        ...(typeof missionResult.current_gems === 'number' && { gems: missionResult.current_gems }),
+        ...(typeof missionResult.current_diamonds === 'number' && {
+          diamonds: missionResult.current_diamonds,
+        }),
       });
     }
 
-    if (newProgState.currentRank !== oldRank) {
-      popupStore.enqueue({
-        type: 'rank_up',
-        title: 'RANK ADVANCEMENT!',
-        subtitle: newProgState.currentRank,
-      });
-    }
-  }
-
-  private static async incrementStatsBasedOnMission(userId: string, mission: MissionRow) {
-    const updates: any = {};
-    const count = mission.required_count;
-
-    // Based on title/category, update specific stats.
-    if (mission.title.toLowerCase().includes('push-up')) {
-      updates.total_pushups = count;
-    } else if (mission.title.toLowerCase().includes('squat')) {
-      updates.total_squats = count;
-    } else if (mission.title.toLowerCase().includes('run')) {
-      updates.total_running_distance = count; // assuming count is KM for run
-    } else if (mission.title.toLowerCase().includes('water')) {
-      updates.total_water_intake = count; // assuming liters
-    }
-
-    if (mission.category === MissionCategory.CARDIO) {
-      updates.total_cardio_sessions = 1;
-    } else if (
-      mission.category === MissionCategory.MOBILITY ||
-      mission.title.toLowerCase().includes('stretch')
-    ) {
-      updates.total_stretch_sessions = 1;
-    } else if (
-      mission.category === MissionCategory.RECOVERY ||
-      mission.title.toLowerCase().includes('sleep')
-    ) {
-      updates.total_sleep_days = 1;
-    }
-
-    updates.total_workouts = 1;
-
-    // We must fetch current stats, then add to them
-    const statsRes = await repositories.stats.getStats(userId);
-    if (statsRes.success && statsRes.data) {
-      const current = statsRes.data;
-      const newStats: any = {};
-
-      for (const key of Object.keys(updates)) {
-        newStats[key] = ((current[key as keyof typeof current] as number) || 0) + updates[key];
-      }
-
-      newStats.total_xp_earned = current.total_xp_earned + mission.xp_reward;
-      newStats.total_coins_earned = current.total_coins_earned + mission.coin_reward;
-
-      await repositories.stats.updateStats(userId, newStats);
-    }
+    // Background refresh for remote consistency (force bypasses stale pre-claim in-flight fetch)
+    await progState
+      .fetchFromRemote(userId, true)
+      .catch((e) => console.warn('[RewardOrchestrator] fetchFromRemote error:', e));
   }
 }

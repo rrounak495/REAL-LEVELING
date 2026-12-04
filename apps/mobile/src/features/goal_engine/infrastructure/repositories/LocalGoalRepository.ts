@@ -96,6 +96,7 @@ export class LocalGoalRepository implements IGoalRepository {
     );
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async getTemplatesByCategory(category: string): Promise<GoalTemplate[]> {
     // Return empty for now as this requires a pre-seeded local database of templates.
     // In MVP Sprint 1, templates are handled locally or via onboarding.

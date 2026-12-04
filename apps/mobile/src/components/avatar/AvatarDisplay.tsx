@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable react-hooks/exhaustive-deps */
 /**
  * src/components/avatar/AvatarDisplay.tsx
  */
@@ -17,8 +19,8 @@ import { ParticleBurst } from './ParticleBurst';
 import { colors, radius } from '@theme';
 
 export const AvatarDisplay = () => {
-  const { currentStage, getAvatarImage } = useAvatarStore();
-  const themeColor = currentStage?.theme_color || colors.purple.neon;
+  const { currentStageLevel, getAvatarImage } = useAvatarStore();
+  const themeColor = colors.purple.neon;
 
   const [currentImage, setCurrentImage] = useState(getAvatarImage());
   const [oldImage, setOldImage] = useState<any>(null);
@@ -62,7 +64,7 @@ export const AvatarDisplay = () => {
       return () => clearTimeout(timer);
     }
     return () => {}; // return empty cleanup function if no transition
-  }, [currentStage]);
+  }, [currentStageLevel]);
 
   // Idle Glow Animation Loop
   useEffect(() => {
@@ -132,8 +134,18 @@ export const AvatarDisplay = () => {
       <Animated.View style={[styles.idleGlow, idleGlowStyle]} />
 
       <View style={styles.avatarWrapper}>
-        {oldImage && <Animated.Image source={oldImage} style={[styles.avatar, oldImageStyle]} />}
-        <Animated.Image source={currentImage} style={[styles.avatar, newImageStyle]} />
+        {oldImage && (
+          <Animated.Image
+            resizeMode="contain"
+            source={oldImage}
+            style={[styles.avatar, oldImageStyle]}
+          />
+        )}
+        <Animated.Image
+          resizeMode="contain"
+          source={currentImage}
+          style={[styles.avatar, newImageStyle]}
+        />
       </View>
 
       {/* Evolution Flash overlay */}

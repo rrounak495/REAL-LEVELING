@@ -80,20 +80,10 @@ export class SupabaseXpRepository implements IXpRepository {
     }
   }
 
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async saveTransaction(transaction: XpTransaction): Promise<void> {
-    try {
-      const { error: insertError } = await this.supabase.from('rewards_history').insert({
-        id: transaction.id,
-        user_id: transaction.userId,
-        reward_type: transaction.source,
-        xp: transaction.finalAmount,
-        source: 'xp_engine',
-        source_id: transaction.referenceId || null,
-      });
-
-      if (insertError) throw insertError;
-    } catch (error) {
-      throw mapError(error, 'Failed to save XP transaction');
-    }
+    throw new Error(
+      'Direct XP transaction insertion is prohibited for security. Use ProgressionService.grantXp() instead.',
+    );
   }
 }

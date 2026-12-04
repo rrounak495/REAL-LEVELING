@@ -74,15 +74,17 @@ export function SelectionCard({
       testID={testID}
       onPress={handlePress}
     >
-      {/* Selected indicator */}
-      {isSelected && (
-        <View style={styles.checkBadge}>
-          <Text style={styles.checkText}>✓</Text>
-        </View>
-      )}
+      {/* Selection indicator */}
+      <View style={[styles.indicatorCircle, isSelected && styles.indicatorCircleSelected]}>
+        {isSelected && <Text style={styles.checkText}>✓</Text>}
+      </View>
 
       <View style={styles.row}>
-        {icon && <View style={styles.iconContainer}>{icon}</View>}
+        {icon && (
+          <View style={styles.iconContainer}>
+            {typeof icon === 'string' ? <Text style={styles.icon}>{icon}</Text> : icon}
+          </View>
+        )}
         <View style={styles.textContainer}>
           <Text
             adjustsFontSizeToFit
@@ -133,8 +135,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  icon: {
+    fontSize: 24,
+  },
   textContainer: {
     flex: 1,
+    paddingRight: 28,
   },
   title: {
     color: colors.text.secondary,
@@ -151,16 +157,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
-  checkBadge: {
+  indicatorCircle: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: 14,
+    right: 14,
     width: 22,
     height: 22,
     borderRadius: 999,
-    backgroundColor: colors.purple[600],
+    borderWidth: 1.5,
+    borderColor: 'rgba(139, 60, 247, 0.35)',
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  indicatorCircleSelected: {
+    borderColor: colors.purple[400],
+    backgroundColor: colors.purple[600],
   },
   checkText: {
     color: colors.text.primary,

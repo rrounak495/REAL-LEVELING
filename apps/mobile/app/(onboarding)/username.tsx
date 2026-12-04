@@ -90,13 +90,13 @@ export default function UsernameScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-          <ProgressStepper currentStep={0} totalSteps={6} />
+          <ProgressStepper currentStep={0} totalSteps={5} />
 
           <View style={styles.header}>
-            <Text style={styles.step}>STEP 1 OF 6</Text>
-            <Text style={styles.title}>Choose Your Hunter Name</Text>
+            <Text style={styles.step}>STEP 1 OF 5</Text>
+            <Text style={styles.title}>Choose Your Leveler Name</Text>
             <Text style={styles.subtitle}>
-              This is your identity in the Hunter World. Choose wisely — it cannot be changed
+              This is your identity in the Leveler World. Choose wisely — it cannot be changed
               easily.
             </Text>
           </View>
@@ -105,6 +105,7 @@ export default function UsernameScreen() {
             <AppTextInput
               autoCapitalize="none"
               errorMessage={usernameError ?? undefined}
+              floatingLabel={false}
               label="Username"
               returnKeyType="done"
               testID="username-input"
@@ -117,6 +118,7 @@ export default function UsernameScreen() {
 
             <AppTextInput
               autoCapitalize="words"
+              floatingLabel={false}
               label="Display Name (optional)"
               returnKeyType="done"
               testID="displayname-input"
@@ -127,7 +129,7 @@ export default function UsernameScreen() {
             <View style={styles.hints}>
               <Text style={styles.hint}>• 3–20 characters</Text>
               <Text style={styles.hint}>• Letters, numbers, and underscores only</Text>
-              <Text style={styles.hint}>• Unique across all Hunters</Text>
+              <Text style={styles.hint}>• Unique across all Levelers</Text>
             </View>
           </GlassCard>
 
@@ -147,7 +149,7 @@ export default function UsernameScreen() {
             testID="username-continue-btn"
             onPress={handleContinue}
           >
-            Confirm Hunter Name
+            Confirm Leveler Name
           </Button>
         </ScrollView>
       </KeyboardAvoidingView>

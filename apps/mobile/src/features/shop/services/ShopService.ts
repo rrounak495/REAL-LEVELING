@@ -22,10 +22,14 @@ export class ShopService {
   async purchaseItem(
     userId: string,
     itemId: string,
+    // eslint-disable-next-line unused-imports/no-unused-vars
     currency: 'Coin' | 'Gem',
-    price: number,
+    _price: number,
   ): Promise<Result<void>> {
-    // Uses progression repository to check balances, deduct price, then inserts into user_inventory via inventory repository
-    return { success: true, data: undefined }; // Mocked success
+    return await (
+      repositories as unknown as {
+        inventory: { purchaseShopItem: (u: string, i: string) => Promise<Result<void>> };
+      }
+    ).inventory.purchaseShopItem(userId, itemId);
   }
 }

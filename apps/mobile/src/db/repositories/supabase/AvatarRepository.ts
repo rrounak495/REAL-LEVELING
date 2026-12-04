@@ -79,8 +79,7 @@ export class AvatarRepository implements IAvatarRepository {
     try {
       const { data, error } = await this.supabase
         .from('avatar_configs')
-        .update(updates)
-        .eq('id', userId)
+        .upsert({ ...updates, id: userId, updated_at: new Date().toISOString() })
         .select()
         .single();
 

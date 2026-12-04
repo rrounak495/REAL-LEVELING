@@ -31,7 +31,7 @@ export class MomentumService implements IMomentumService {
     };
   }
 
-  async decayMomentum(userId: string, daysInactive: number): Promise<void> {
+  async decayMomentum(_userId: string, _daysInactive: number): Promise<void> {
     // In a full implementation, momentum decay might be persisted independently.
     // For now, it's calculated on-the-fly based on the streak, so if the streak is lost, momentum is lost.
     // We could store score in a MomentumRepository in the future.

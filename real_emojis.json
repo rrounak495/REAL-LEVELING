@@ -1,0 +1,1217 @@
+{
+  "count": 68,
+  "emojis": [
+    {
+      "emoji": "🔥",
+      "codePoint": "1f525",
+      "count": 11
+    },
+    {
+      "emoji": "⚡",
+      "codePoint": "26a1",
+      "count": 6
+    },
+    {
+      "emoji": "🧘",
+      "codePoint": "1f9d8",
+      "count": 6
+    },
+    {
+      "emoji": "✅",
+      "codePoint": "2705",
+      "count": 6
+    },
+    {
+      "emoji": "💪",
+      "codePoint": "1f4aa",
+      "count": 5
+    },
+    {
+      "emoji": "⚔",
+      "codePoint": "2694",
+      "count": 5
+    },
+    {
+      "emoji": "❌",
+      "codePoint": "274c",
+      "count": 5
+    },
+    {
+      "emoji": "🔒",
+      "codePoint": "1f512",
+      "count": 5
+    },
+    {
+      "emoji": "🏋",
+      "codePoint": "1f3cb",
+      "count": 4
+    },
+    {
+      "emoji": "⏰",
+      "codePoint": "23f0",
+      "count": 4
+    },
+    {
+      "emoji": "📝",
+      "codePoint": "1f4dd",
+      "count": 4
+    },
+    {
+      "emoji": "🏅",
+      "codePoint": "1f3c5",
+      "count": 3
+    },
+    {
+      "emoji": "💬",
+      "codePoint": "1f4ac",
+      "count": 3
+    },
+    {
+      "emoji": "🔍",
+      "codePoint": "1f50d",
+      "count": 3
+    },
+    {
+      "emoji": "🏠",
+      "codePoint": "1f3e0",
+      "count": 3
+    },
+    {
+      "emoji": "🪙",
+      "codePoint": "1fa99",
+      "count": 3
+    },
+    {
+      "emoji": "💎",
+      "codePoint": "1f48e",
+      "count": 3
+    },
+    {
+      "emoji": "🐉",
+      "codePoint": "1f409",
+      "count": 2
+    },
+    {
+      "emoji": "🌱",
+      "codePoint": "1f331",
+      "count": 2
+    },
+    {
+      "emoji": "👑",
+      "codePoint": "1f451",
+      "count": 2
+    },
+    {
+      "emoji": "📋",
+      "codePoint": "1f4cb",
+      "count": 2
+    },
+    {
+      "emoji": "🛡",
+      "codePoint": "1f6e1",
+      "count": 2
+    },
+    {
+      "emoji": "👁",
+      "codePoint": "1f441",
+      "count": 2
+    },
+    {
+      "emoji": "⏱",
+      "codePoint": "23f1",
+      "count": 2
+    },
+    {
+      "emoji": "⚠",
+      "codePoint": "26a0",
+      "count": 2
+    },
+    {
+      "emoji": "🚀",
+      "codePoint": "1f680",
+      "count": 2
+    },
+    {
+      "emoji": "🤸",
+      "codePoint": "1f938",
+      "count": 2
+    },
+    {
+      "emoji": "🏆",
+      "codePoint": "1f3c6",
+      "count": 2
+    },
+    {
+      "emoji": "👤",
+      "codePoint": "1f464",
+      "count": 2
+    },
+    {
+      "emoji": "🔓",
+      "codePoint": "1f513",
+      "count": 2
+    },
+    {
+      "emoji": "🌍",
+      "codePoint": "1f30d",
+      "count": 2
+    },
+    {
+      "emoji": "🔔",
+      "codePoint": "1f514",
+      "count": 2
+    },
+    {
+      "emoji": "🤍",
+      "codePoint": "1f90d",
+      "count": 1
+    },
+    {
+      "emoji": "✍",
+      "codePoint": "270d",
+      "count": 1
+    },
+    {
+      "emoji": "👻",
+      "codePoint": "1f47b",
+      "count": 1
+    },
+    {
+      "emoji": "🗡",
+      "codePoint": "1f5e1",
+      "count": 1
+    },
+    {
+      "emoji": "🚪",
+      "codePoint": "1f6aa",
+      "count": 1
+    },
+    {
+      "emoji": "❄",
+      "codePoint": "2744",
+      "count": 1
+    },
+    {
+      "emoji": "👊",
+      "codePoint": "1f44a",
+      "count": 1
+    },
+    {
+      "emoji": "📅",
+      "codePoint": "1f4c5",
+      "count": 1
+    },
+    {
+      "emoji": "📜",
+      "codePoint": "1f4dc",
+      "count": 1
+    },
+    {
+      "emoji": "✉",
+      "codePoint": "2709",
+      "count": 1
+    },
+    {
+      "emoji": "⏳",
+      "codePoint": "23f3",
+      "count": 1
+    },
+    {
+      "emoji": "🟢",
+      "codePoint": "1f7e2",
+      "count": 1
+    },
+    {
+      "emoji": "⏭",
+      "codePoint": "23ed",
+      "count": 1
+    },
+    {
+      "emoji": "🛠",
+      "codePoint": "1f6e0",
+      "count": 1
+    },
+    {
+      "emoji": "🔄",
+      "codePoint": "1f504",
+      "count": 1
+    },
+    {
+      "emoji": "🧹",
+      "codePoint": "1f9f9",
+      "count": 1
+    },
+    {
+      "emoji": "💥",
+      "codePoint": "1f4a5",
+      "count": 1
+    },
+    {
+      "emoji": "🏃",
+      "codePoint": "1f3c3",
+      "count": 1
+    },
+    {
+      "emoji": "🏊",
+      "codePoint": "1f3ca",
+      "count": 1
+    },
+    {
+      "emoji": "🥋",
+      "codePoint": "1f94b",
+      "count": 1
+    },
+    {
+      "emoji": "🚴",
+      "codePoint": "1f6b4",
+      "count": 1
+    },
+    {
+      "emoji": "🔧",
+      "codePoint": "1f527",
+      "count": 1
+    },
+    {
+      "emoji": "📦",
+      "codePoint": "1f4e6",
+      "count": 1
+    },
+    {
+      "emoji": "⚙",
+      "codePoint": "2699",
+      "count": 1
+    },
+    {
+      "emoji": "➕",
+      "codePoint": "2795",
+      "count": 1
+    },
+    {
+      "emoji": "💧",
+      "codePoint": "1f4a7",
+      "count": 1
+    },
+    {
+      "emoji": "🌙",
+      "codePoint": "1f319",
+      "count": 1
+    },
+    {
+      "emoji": "🧠",
+      "codePoint": "1f9e0",
+      "count": 1
+    },
+    {
+      "emoji": "📰",
+      "codePoint": "1f4f0",
+      "count": 1
+    },
+    {
+      "emoji": "🎁",
+      "codePoint": "1f381",
+      "count": 1
+    },
+    {
+      "emoji": "🔋",
+      "codePoint": "1f50b",
+      "count": 1
+    },
+    {
+      "emoji": "⭕",
+      "codePoint": "2b55",
+      "count": 1
+    },
+    {
+      "emoji": "🔁",
+      "codePoint": "1f501",
+      "count": 1
+    },
+    {
+      "emoji": "✨",
+      "codePoint": "2728",
+      "count": 1
+    },
+    {
+      "emoji": "📈",
+      "codePoint": "1f4c8",
+      "count": 1
+    },
+    {
+      "emoji": "🙈",
+      "codePoint": "1f648",
+      "count": 1
+    }
+  ],
+  "occurrences": [
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 51,
+      "emoji": "⚡",
+      "text": "level_up: '⚡',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 52,
+      "emoji": "💪",
+      "text": "workout: '💪',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 53,
+      "emoji": "🐉",
+      "text": "boss: '🐉',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 54,
+      "emoji": "🏅",
+      "text": "achievement: '🏅',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 55,
+      "emoji": "💬",
+      "text": "standard_post: '💬',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 193,
+      "emoji": "💬",
+      "text": "<Text style={styles.feedIconText}>{EMOJI_MAP[item.type] || '💬'}</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 227,
+      "emoji": "🔥",
+      "text": "{liked ? '🔥' : '🤍'}"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 227,
+      "emoji": "🤍",
+      "text": "{liked ? '🔥' : '🤍'}"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 234,
+      "emoji": "💬",
+      "text": "<Text style={styles.socialIcon}>💬</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 296,
+      "emoji": "🌱",
+      "text": "<Text style={{ fontSize: 40, marginBottom: 12 }}>🌱</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\feed.tsx",
+      "line": 336,
+      "emoji": "✍",
+      "text": "<Text style={styles.uploadIcon}>✍️</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 35,
+      "emoji": "👑",
+      "text": "avatar: '👑',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 37,
+      "emoji": "⚔",
+      "text": "{ rank: 2, username: 'IronWill', level: 88, hunterRank: 'SS Rank', xp: 245000, avatar: '⚔️' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 38,
+      "emoji": "🐉",
+      "text": "{ rank: 3, username: 'BeastSlayer', level: 82, hunterRank: 'S Rank', xp: 220000, avatar: '🐉' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 39,
+      "emoji": "👻",
+      "text": "{ rank: 4, username: 'PhantomHunter', level: 76, hunterRank: 'S Rank', xp: 198000, avatar: '👻' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 40,
+      "emoji": "🗡",
+      "text": "{ rank: 5, username: 'NightBlade', level: 68, hunterRank: 'A Rank', xp: 175000, avatar: '🗡️' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 41,
+      "emoji": "🚪",
+      "text": "{ rank: 6, username: 'GateKeeper', level: 55, hunterRank: 'A Rank', xp: 142000, avatar: '🚪' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 42,
+      "emoji": "🔥",
+      "text": "{ rank: 7, username: 'DragonPulse', level: 48, hunterRank: 'B Rank', xp: 118000, avatar: '🔥' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 43,
+      "emoji": "⚡",
+      "text": "{ rank: 8, username: 'StormBreaker', level: 42, hunterRank: 'B Rank', xp: 95000, avatar: '⚡' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 44,
+      "emoji": "❄",
+      "text": "{ rank: 9, username: 'FrostBite', level: 35, hunterRank: 'C Rank', xp: 72000, avatar: '❄️' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 45,
+      "emoji": "👊",
+      "text": "{ rank: 10, username: 'ThunderFist', level: 28, hunterRank: 'C Rank', xp: 55000, avatar: '👊' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 76,
+      "emoji": "👑",
+      "text": "{isFirst && <Text style={styles.podiumCrown}>👑</Text>}"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\ranks.tsx",
+      "line": 241,
+      "emoji": "🔍",
+      "text": "<Text style={styles.searchIcon}>🔍</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\tasks.tsx",
+      "line": 142,
+      "emoji": "📋",
+      "text": "icon=\"📋\""
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\tasks.tsx",
+      "line": 149,
+      "emoji": "📅",
+      "text": "icon=\"📅\""
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\tasks.tsx",
+      "line": 156,
+      "emoji": "🔥",
+      "text": "icon=\"🔥\""
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\tasks.tsx",
+      "line": 183,
+      "emoji": "📜",
+      "text": "<Text style={styles.emptyIcon}>📜</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\(tabs)\\tasks.tsx",
+      "line": 243,
+      "emoji": "⚔",
+      "text": "<Text style={styles.emptyIcon}>⚔️</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\boss\\index.tsx",
+      "line": 124,
+      "emoji": "🛡",
+      "text": "icon=\"🛡️\""
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\boss\\[id].tsx",
+      "line": 124,
+      "emoji": "👁",
+      "text": "<Text style={styles.participantText}>👁️ {leaderboard.length} Hunters</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\workout\\session.tsx",
+      "line": 137,
+      "emoji": "💪",
+      "text": "? '💪'"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\workout\\session.tsx",
+      "line": 139,
+      "emoji": "⚡",
+      "text": "? '⚡'"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\workout\\session.tsx",
+      "line": 141,
+      "emoji": "🧘",
+      "text": "? '🧘'"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\workout\\session.tsx",
+      "line": 142,
+      "emoji": "🔥",
+      "text": ": '🔥'}"
+    },
+    {
+      "file": "apps\\mobile\\app\\(app)\\workout\\session.tsx",
+      "line": 150,
+      "emoji": "⚡",
+      "text": "<Text style={styles.aiBadgeText}>⚡ AI READY</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(auth)\\forgot-password.tsx",
+      "line": 26,
+      "emoji": "✉",
+      "text": "<Text style={styles.successEmoji}>✉️</Text>"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\experience.tsx",
+      "line": 16,
+      "emoji": "🌱",
+      "text": "icon: '🌱',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\experience.tsx",
+      "line": 22,
+      "emoji": "⚡",
+      "text": "icon: '⚡',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\experience.tsx",
+      "line": 28,
+      "emoji": "🔥",
+      "text": "icon: '🔥',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\logistics.tsx",
+      "line": 17,
+      "emoji": "🏠",
+      "text": "{ id: 'home', label: 'HOME', icon: '🏠' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\logistics.tsx",
+      "line": 18,
+      "emoji": "🏋",
+      "text": "{ id: 'gym', label: 'GYM', icon: '🏋️' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\logistics.tsx",
+      "line": 31,
+      "emoji": "⏱",
+      "text": "{ id: 15, label: '15 MIN', icon: '⏱️' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\logistics.tsx",
+      "line": 32,
+      "emoji": "⏳",
+      "text": "{ id: 30, label: '30 MIN', icon: '⏳' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\logistics.tsx",
+      "line": 33,
+      "emoji": "⏰",
+      "text": "{ id: 45, label: '45 MIN', icon: '⏰' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\logistics.tsx",
+      "line": 34,
+      "emoji": "🔥",
+      "text": "{ id: 60, label: '60+ MIN', icon: '🔥' },"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 51,
+      "emoji": "🟢",
+      "text": "console.log('[Onboarding] 🟢 \"Begin My Journey\" pressed. Starting submission...');"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 66,
+      "emoji": "⚠",
+      "text": "'[Onboarding] ⚠️ Zustand user missing! Falling back to authService.getSession()',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 75,
+      "emoji": "❌",
+      "text": "console.error('[Onboarding] ❌ FATAL: User ID missing after fallback. Session was lost.');"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 83,
+      "emoji": "📝",
+      "text": "console.log(`[Onboarding] 📝 Attempting to upsert profile for user: ${userId}`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 114,
+      "emoji": "❌",
+      "text": "console.error('[Onboarding] ❌ Profile upsert failed:', profileResult.error);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 119,
+      "emoji": "✅",
+      "text": "console.log('[Onboarding] ✅ Profile created/updated successfully.');"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 122,
+      "emoji": "📝",
+      "text": "console.log(`[Onboarding] 📝 Attempting to upsert avatar config...`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 131,
+      "emoji": "❌",
+      "text": "console.error('[Onboarding] ❌ Avatar Config Failed:', avatarResult.error);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 135,
+      "emoji": "✅",
+      "text": "console.log('[Onboarding] ✅ Avatar config saved.');"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 138,
+      "emoji": "📝",
+      "text": "console.log(`[Onboarding] 📝 Tracking ${onboarding.selectedSkillIds.length} skills...`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 147,
+      "emoji": "❌",
+      "text": "`[Onboarding] ❌ Skill Tracking Failed for skill ${skillId}:`,"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 152,
+      "emoji": "✅",
+      "text": "console.log('[Onboarding] ✅ Skills tracked.');"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 154,
+      "emoji": "⏭",
+      "text": "console.log('[Onboarding] ⏭️ Skipped profile creation due to isDevUser = true');"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 158,
+      "emoji": "📝",
+      "text": "console.log(`[Onboarding] 📝 Updating Supabase Auth user metadata...`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 167,
+      "emoji": "🛠",
+      "text": "console.log(`[Onboarding] 🛠️ Applying local dev session bypass...`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 183,
+      "emoji": "🔄",
+      "text": "console.log(`[Onboarding] 🔄 Refreshing auth session...`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 195,
+      "emoji": "🔍",
+      "text": "console.log(`[Onboarding] 🔍 Updated user metadata:`, updatedUser?.user_metadata);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 198,
+      "emoji": "🧹",
+      "text": "console.log(`[Onboarding] 🧹 Resetting onboarding store...`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 202,
+      "emoji": "🚀",
+      "text": "console.log(`[Onboarding] 🚀 Navigating to /(app)/(tabs)/`);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 206,
+      "emoji": "💥",
+      "text": "console.error('[Onboarding] 💥 Unexpected Error:', error);"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\permissions.tsx",
+      "line": 309,
+      "emoji": "🚀",
+      "text": "🚀 Begin My Journey"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 28,
+      "emoji": "🏃",
+      "text": "categoryIcon: '🏃',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 35,
+      "emoji": "🏋",
+      "text": "categoryIcon: '🏋️',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 42,
+      "emoji": "🤸",
+      "text": "categoryIcon: '🤸',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 49,
+      "emoji": "🏊",
+      "text": "categoryIcon: '🏊',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 56,
+      "emoji": "🧘",
+      "text": "categoryIcon: '🧘',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 63,
+      "emoji": "🥋",
+      "text": "categoryIcon: '🥋',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 70,
+      "emoji": "🚴",
+      "text": "categoryIcon: '🚴',"
+    },
+    {
+      "file": "apps\\mobile\\app\\(onboarding)\\skills.tsx",
+      "line": 77,
+      "emoji": "🤸",
+      "text": "categoryIcon: '🤸‍♂️',"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\avatar\\EvolutionGallery.tsx",
+      "line": 146,
+      "emoji": "🔒",
+      "text": "<Text style={styles.lockIcon}>🔒</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\common\\DevMenu.tsx",
+      "line": 14,
+      "emoji": "🔧",
+      "text": "<Text style={{ fontSize: 24 }}>🔧</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\common\\EmptyState.tsx",
+      "line": 20,
+      "emoji": "📦",
+      "text": "<View style={styles.iconContainer}>{icon || <Text style={{ fontSize: 48 }}>📦</Text>}</View>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\common\\FilterBar.tsx",
+      "line": 16,
+      "emoji": "🔍",
+      "text": "<Text style={[{ fontSize: 20 }, styles.searchIcon]}>🔍</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\common\\FilterBar.tsx",
+      "line": 27,
+      "emoji": "⚙",
+      "text": "<Text style={{ fontSize: 20 }}>⚙️</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\common\\PurchaseDialog.tsx",
+      "line": 41,
+      "emoji": "❌",
+      "text": "<Text style={{ fontSize: 24, color: colors.text.secondary }}>❌</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\common\\PurchaseDialog.tsx",
+      "line": 71,
+      "emoji": "🪙",
+      "text": "<Text style={styles.buttonText}>Buy with 🪙 {item.coinPrice}</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\common\\PurchaseDialog.tsx",
+      "line": 81,
+      "emoji": "💎",
+      "text": "<Text style={styles.buttonText}>Buy with 💎 {item.gemPrice}</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\equipment\\EquipmentSlotCard.tsx",
+      "line": 69,
+      "emoji": "➕",
+      "text": "<Text style={{ fontSize: 24, color: colors.text.muted }}>➕</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 36,
+      "emoji": "⚔",
+      "text": "icon: '⚔️',"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 45,
+      "emoji": "💧",
+      "text": "icon: '💧',"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 53,
+      "emoji": "🌙",
+      "text": "icon: '🌙',"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 61,
+      "emoji": "🧘",
+      "text": "icon: '🧘',"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 69,
+      "emoji": "🔥",
+      "text": "icon: '🔥',"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 77,
+      "emoji": "🧠",
+      "text": "icon: '🧠',"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 262,
+      "emoji": "⚔",
+      "text": "{allDone ? '⚔️  COMPLETE WORKOUT' : `Complete all tasks to finish`}"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\home\\mission\\MissionCard.tsx",
+      "line": 395,
+      "emoji": "⏱",
+      "text": "<Text style={styles.timePillText}>⏱ {mission.estimatedTimeMinutes}m</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\inventory\\InventoryCard.tsx",
+      "line": 79,
+      "emoji": "🔒",
+      "text": "<Text style={{ fontSize: 24, color: colors.text.primary }}>🔒</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\inventory\\InventoryCard.tsx",
+      "line": 85,
+      "emoji": "✅",
+      "text": "<Text style={{ fontSize: 16, color: colors.semantic.successNeon }}>✅</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\navigation\\FloatingTabBar.tsx",
+      "line": 24,
+      "emoji": "⚔",
+      "text": "index: { icon: '⚔️', label: 'Home' },"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\navigation\\FloatingTabBar.tsx",
+      "line": 25,
+      "emoji": "📋",
+      "text": "tasks: { icon: '📋', label: 'Tasks' },"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\navigation\\FloatingTabBar.tsx",
+      "line": 26,
+      "emoji": "📰",
+      "text": "feed: { icon: '📰', label: 'Feed' },"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\navigation\\FloatingTabBar.tsx",
+      "line": 27,
+      "emoji": "🏆",
+      "text": "ranks: { icon: '🏆', label: 'Ranks' },"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\navigation\\FloatingTabBar.tsx",
+      "line": 28,
+      "emoji": "👤",
+      "text": "profile: { icon: '👤', label: 'Profile' },"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\shop\\ShopItemCard.tsx",
+      "line": 67,
+      "emoji": "🔒",
+      "text": "<Text style={{ fontSize: 24, color: colors.text.primary }}>🔒</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\shop\\ShopItemCard.tsx",
+      "line": 83,
+      "emoji": "🪙",
+      "text": "<Text style={styles.coinIcon}>🪙</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\shop\\ShopItemCard.tsx",
+      "line": 89,
+      "emoji": "💎",
+      "text": "<Text style={styles.gemIcon}>💎</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\system\\DailyChest.tsx",
+      "line": 31,
+      "emoji": "🔓",
+      "text": "return '🔓';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\system\\DailyChest.tsx",
+      "line": 33,
+      "emoji": "🎁",
+      "text": "return '🎁';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\system\\DailyChest.tsx",
+      "line": 35,
+      "emoji": "🔋",
+      "text": "return '🔋';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\system\\DailyChest.tsx",
+      "line": 37,
+      "emoji": "🔒",
+      "text": "return '🔒';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\system\\DailyLevelingPath.tsx",
+      "line": 69,
+      "emoji": "✅",
+      "text": "<Text style={{ fontSize: 24, color: '#C49BFF' }}>✅</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\system\\DailyLevelingPath.tsx",
+      "line": 71,
+      "emoji": "⭕",
+      "text": "<Text style={{ fontSize: 24, color: '#4B5563' }}>⭕</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\system\\FirstUseGuide.tsx",
+      "line": 87,
+      "emoji": "✅",
+      "text": "<Text style={{ fontSize: 18, color: '#C49BFF' }}>✅</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\tasks\\DeleteConfirmDialog.tsx",
+      "line": 43,
+      "emoji": "⚠",
+      "text": "<Text style={styles.icon}>⚠️</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\tasks\\TaskCard.tsx",
+      "line": 62,
+      "emoji": "⏰",
+      "text": "<Text style={styles.metaIcon}>⏰</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\tasks\\TaskCard.tsx",
+      "line": 68,
+      "emoji": "🔁",
+      "text": "<Text style={styles.metaIcon}>🔁</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\tasks\\TimeChipGroup.tsx",
+      "line": 5,
+      "emoji": "⏰",
+      "text": "* Morning | Afternoon | Evening | Custom Time (⏰)"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\tasks\\TimeChipGroup.tsx",
+      "line": 57,
+      "emoji": "⏰",
+      "text": "<Text style={styles.timeIcon}>⏰</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\AchievementCard.tsx",
+      "line": 27,
+      "emoji": "🏅",
+      "text": "<Text style={styles.emptyEmoji}>🏅</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\AchievementCard.tsx",
+      "line": 39,
+      "emoji": "🏅",
+      "text": "<Text style={styles.badgeEmoji}>🏅</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\ComingSoonCard.tsx",
+      "line": 21,
+      "emoji": "🔒",
+      "text": "<Text style={styles.lockIcon}>🔒</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 71,
+      "emoji": "✨",
+      "text": "let icon = '✨';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 75,
+      "emoji": "🪙",
+      "text": "icon = '🪙';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 78,
+      "emoji": "💎",
+      "text": "icon = '💎';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 81,
+      "emoji": "🏆",
+      "text": "icon = '🏆';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 84,
+      "emoji": "📈",
+      "text": "icon = '📈';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 87,
+      "emoji": "🔥",
+      "text": "icon = '🔥';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 90,
+      "emoji": "🔓",
+      "text": "icon = '🔓';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\GlobalPopupQueue.tsx",
+      "line": 93,
+      "emoji": "⚡",
+      "text": "icon = '⚡';"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 91,
+      "emoji": "💪",
+      "text": "// ── Goal: Muscle Gain (💪) ────────────────────────────────────────────────"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 92,
+      "emoji": "💪",
+      "text": "export function GoalMuscleIcon({ color = '#fff', size = 32, fallback = '💪' }: IconProps) {"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 109,
+      "emoji": "🔥",
+      "text": "// ── Goal: Weight Loss / Fire (🔥) ────────────────────────────────────────────"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 110,
+      "emoji": "🔥",
+      "text": "export function GoalFireIcon({ color = '#fff', size = 32, fallback = '🔥' }: IconProps) {"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 125,
+      "emoji": "🧘",
+      "text": "// ── Goal: General Fitness / Zen (🧘) ─────────────────────────────────────────"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 126,
+      "emoji": "🧘",
+      "text": "export function GoalZenIcon({ color = '#fff', size = 32, fallback = '🧘' }: IconProps) {"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 146,
+      "emoji": "🏠",
+      "text": "// ── Location: Home (🏠) ──────────────────────────────────────────────────────"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 147,
+      "emoji": "🏠",
+      "text": "export function LocationHomeIcon({ color = '#fff', size = 32, fallback = '🏠' }: IconProps) {"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 165,
+      "emoji": "🏋",
+      "text": "// ── Location: Gym (🏋️) ──────────────────────────────────────────────────────"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 166,
+      "emoji": "🏋",
+      "text": "export function LocationGymIcon({ color = '#fff', size = 32, fallback = '🏋️' }: IconProps) {"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 179,
+      "emoji": "🌍",
+      "text": "// ── Location: Outdoor (🌍) ────────────────────────────────────────────────"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 180,
+      "emoji": "🌍",
+      "text": "export function LocationOutdoorIcon({ color = '#fff', size = 32, fallback = '🌍' }: IconProps) {"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 197,
+      "emoji": "🔔",
+      "text": "// ── Bell Premium (🔔) ────────────────────────────────────────────────────────"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\OnboardingIcons.tsx",
+      "line": 198,
+      "emoji": "🔔",
+      "text": "export function BellPremiumIcon({ color = '#fff', size = 80, fallback = '🔔' }: IconProps) {"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\TextInput.tsx",
+      "line": 146,
+      "emoji": "🙈",
+      "text": "<Text style={styles.eyeIcon}>{showPassword ? '🙈' : '👁️'}</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\components\\ui\\TextInput.tsx",
+      "line": 146,
+      "emoji": "👁",
+      "text": "<Text style={styles.eyeIcon}>{showPassword ? '🙈' : '👁️'}</Text>"
+    },
+    {
+      "file": "apps\\mobile\\src\\db\\repositories\\supabase\\ProgressionRepository.ts",
+      "line": 233,
+      "emoji": "👤",
+      "text": "avatar: d.profiles?.avatar_url || '👤',"
+    },
+    {
+      "file": "apps\\mobile\\src\\store\\guild.store.ts",
+      "line": 98,
+      "emoji": "🛡",
+      "text": "logo: '🛡️',"
+    },
+    {
+      "file": "apps\\mobile\\src\\store\\onboarding.store.ts",
+      "line": 29,
+      "emoji": "🔥",
+      "text": "icon: '🔥',"
+    },
+    {
+      "file": "apps\\mobile\\src\\store\\onboarding.store.ts",
+      "line": 36,
+      "emoji": "💪",
+      "text": "icon: '💪',"
+    },
+    {
+      "file": "apps\\mobile\\src\\store\\onboarding.store.ts",
+      "line": 43,
+      "emoji": "🧘",
+      "text": "icon: '🧘',"
+    }
+  ]
+}

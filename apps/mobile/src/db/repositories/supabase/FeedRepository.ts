@@ -8,12 +8,22 @@ import {
 } from '@/types/social.types';
 
 export class FeedRepository {
-  async getFeedPosts(limit = 20, offset = 0): Promise<Result<FeedPostRow[]>> {
-    const { data, error } = await (supabase as any)
+  async getFeedPosts(
+    limit = 20,
+    offset = 0,
+    blockedUserIds: string[] = [],
+  ): Promise<Result<FeedPostRow[]>> {
+    let query = (supabase as any)
       .from('feed_posts')
-      .select('*')
+      .select('*, profiles(username, avatar_url)')
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
+
+    if (blockedUserIds.length > 0) {
+      query = query.not('user_id', 'in', `(${blockedUserIds.join(',')})`);
+    }
+
+    const { data, error } = await query;
 
     if (error) return { success: false, error };
     return { success: true, data };
@@ -22,7 +32,7 @@ export class FeedRepository {
   async getUserPosts(userId: string, limit = 20, offset = 0): Promise<Result<FeedPostRow[]>> {
     const { data, error } = await (supabase as any)
       .from('feed_posts')
-      .select('*')
+      .select('*, profiles(username, avatar_url)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);

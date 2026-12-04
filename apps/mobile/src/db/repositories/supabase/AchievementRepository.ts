@@ -15,7 +15,7 @@ export interface IAchievementRepository {
   getAllBadges(): Promise<Result<BadgeRow[]>>;
   getUserAchievements(userId: string): Promise<Result<UserAchievementRow[]>>;
   getUserBadges(userId: string): Promise<Result<UserBadgeRow[]>>;
-  unlockAchievement(userId: string, achievementId: string): Promise<Result<UserAchievementRow>>;
+  evaluateAchievements(userId: string): Promise<Result<AchievementRow[]>>;
   unlockBadge(userId: string, badgeId: string): Promise<Result<UserBadgeRow>>;
 }
 
@@ -80,18 +80,14 @@ export class AchievementRepository implements IAchievementRepository {
     }
   }
 
-  async unlockAchievement(
-    userId: string,
-    achievementId: string,
-  ): Promise<Result<UserAchievementRow>> {
+  async evaluateAchievements(userId: string): Promise<Result<AchievementRow[]>> {
     try {
-      const { data, error } = await this.supabase
-        .from('user_achievements')
-        .insert({ user_id: userId, achievement_id: achievementId })
-        .select()
-        .single();
+      // @ts-ignore - RPC not yet in generated types
+      const { data, error } = await this.supabase.rpc('evaluate_achievements' as any, {
+        p_user_id: userId,
+      });
       if (error) return { success: false, error: new DatabaseError(error.message, error) };
-      return { success: true, data };
+      return { success: true, data: data || [] };
     } catch (e: unknown) {
       return {
         success: false,

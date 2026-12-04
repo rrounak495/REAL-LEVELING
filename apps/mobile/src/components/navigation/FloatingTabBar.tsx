@@ -1,33 +1,36 @@
+/* eslint-disable react-hooks/immutability */
 /**
  * src/components/navigation/FloatingTabBar.tsx
  *
- * Premium floating glass tab bar for the Solo Leveling Fitness RPG.
- * Rendered as an absolute-positioned capsule at the bottom of the screen.
- *
- * Compatible with expo-router's Tabs `tabBar` prop.
+ * Premium floating glass tab bar for the Real Leveling Fitness RPG.
+ * Dynamic theme adaptation for Dark and Light modes.
  */
-import React from 'react';
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, Pressable, StyleSheet, Platform, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
+
 import Animated, {
   useAnimatedStyle,
   withSpring,
   useSharedValue,
   withSequence,
 } from 'react-native-reanimated';
-import { colors, fontFamily } from '@theme';
+import { useTranslation } from 'react-i18next';
+import { Home, ClipboardList, Brain, Trophy, User } from 'lucide-react-native';
+import { useTheme, fontFamily } from '@theme';
 
-const TAB_CONFIG: Record<string, { icon: string; label: string }> = {
-  index: { icon: '⚔️', label: 'Home' },
-  tasks: { icon: '📋', label: 'Tasks' },
-  feed: { icon: '📰', label: 'Feed' },
-  ranks: { icon: '🏆', label: 'Ranks' },
-  profile: { icon: '👤', label: 'Profile' },
+const TAB_CONFIG: Record<string, { icon: any; key: string; defaultLabel: string }> = {
+  index: { icon: Home, key: 'tabs.home', defaultLabel: 'Home' },
+  tasks: { icon: ClipboardList, key: 'tabs.tasks', defaultLabel: 'Tasks' },
+  feed: { icon: Brain, key: 'tabs.ai_coach', defaultLabel: 'Coach' },
+  ranks: { icon: Trophy, key: 'tabs.ranks', defaultLabel: 'Ranks' },
+  profile: { icon: User, key: 'tabs.profile', defaultLabel: 'Profile' },
 };
 
 function TabItem({
   routeName,
+  // eslint-disable-next-line unused-imports/no-unused-vars
   routeKey,
   isFocused,
   onPress,
@@ -39,12 +42,16 @@ function TabItem({
   onPress: () => void;
   onLongPress: () => void;
 }) {
-  const config = TAB_CONFIG[routeName] || { icon: '?', label: routeName };
+  const { colors, isLight } = useTheme();
+  const { t } = useTranslation();
+  const config = TAB_CONFIG[routeName] || { icon: Home, key: '', defaultLabel: routeName };
+  const label = config.key ? t(config.key, config.defaultLabel) : config.defaultLabel;
   const scale = useSharedValue(1);
   const dotOpacity = useSharedValue(isFocused ? 1 : 0);
   const dotScale = useSharedValue(isFocused ? 1 : 0);
+  const IconComponent = config.icon;
 
-  React.useEffect(() => {
+  useEffect(() => {
     dotOpacity.value = withSpring(isFocused ? 1 : 0, { damping: 15, stiffness: 200 });
     dotScale.value = withSpring(isFocused ? 1 : 0, { damping: 12, stiffness: 180 });
   }, [isFocused, dotOpacity, dotScale]);
@@ -59,11 +66,14 @@ function TabItem({
   }));
 
   const handlePress = () => {
-    // eslint-disable-next-line react-hooks/immutability
     scale.value = withSequence(withSpring(0.85, { damping: 10 }), withSpring(1, { damping: 8 }));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
+
+  const activeColor = isLight ? colors.purple[600] : '#E879F9';
+  const inactiveIconColor = isLight ? '#64748B' : '#FFFFFF';
+  const inactiveLabelColor = isLight ? '#94A3B8' : '#94A3B8';
 
   return (
     <Pressable
@@ -74,35 +84,68 @@ function TabItem({
       onPress={handlePress}
     >
       <Animated.View style={iconAnimStyle}>
-        <Text style={styles.tabIcon}>{config.icon}</Text>
+        <View style={styles.tabIconContainer}>
+          <IconComponent color={isFocused ? activeColor : inactiveIconColor} size={22} />
+        </View>
       </Animated.View>
       <Text
-        style={[styles.tabLabel, { color: isFocused ? colors.purple[400] : colors.text.muted }]}
+        style={[
+          styles.tabLabel,
+          {
+            color: isFocused ? activeColor : inactiveLabelColor,
+          },
+        ]}
       >
-        {config.label}
+        {label}
       </Text>
-      <Animated.View style={[styles.activeDot, dotAnimStyle]} />
+      <Animated.View style={[styles.activeDot, { backgroundColor: activeColor }, dotAnimStyle]} />
     </Pressable>
   );
 }
 
-/**
- * The props are typed inline to avoid importing from @react-navigation/bottom-tabs
- * which may not be installed as a direct dependency.
- * expo-router passes the same shape when using `tabBar={(props) => ...}`.
- */
 export function useBottomTabBarPadding() {
   const insets = useSafeAreaInsets();
-  return 68 + (Platform.OS === 'android' ? 12 : 24) + insets.bottom + 16;
+  return 72 + (Platform.OS === 'android' ? 12 : 24) + insets.bottom + 16;
 }
 
 export function FloatingTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
+  const { isLight } = useTheme();
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setIsKeyboardVisible(true),
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setIsKeyboardVisible(false),
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  if (isKeyboardVisible) {
+    return null;
+  }
+
   const dynamicPaddingBottom = (Platform.OS === 'android' ? 12 : 24) + insets.bottom;
 
   return (
     <View style={[styles.container, { paddingBottom: dynamicPaddingBottom }]}>
-      <View style={styles.bar}>
+      <View
+        style={[
+          styles.bar,
+          {
+            backgroundColor: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(16, 16, 21, 0.95)',
+            borderColor: isLight ? 'rgba(168, 85, 247, 0.25)' : 'rgba(168, 85, 247, 0.3)',
+            shadowColor: isLight ? 'rgba(139, 92, 246, 0.25)' : '#A855F7',
+          },
+        ]}
+      >
         {state.routes.map((route: any, index: number) => {
           const isFocused = state.index === index;
 
@@ -147,28 +190,25 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 16,
+    paddingHorizontal: 24,
     pointerEvents: 'box-none',
   },
   bar: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(14, 14, 28, 0.92)',
-    borderRadius: 28,
+    borderRadius: 36,
     borderWidth: 1,
-    borderColor: 'rgba(139, 60, 247, 0.3)',
-    height: 68,
+    height: 72,
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingHorizontal: 8,
     ...Platform.select({
       ios: {
-        shadowColor: colors.purple[500],
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: 0.25,
-        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.2,
+        shadowRadius: 20,
       },
       android: {
-        elevation: 16,
+        elevation: 12,
       },
     }),
   },
@@ -176,28 +216,26 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    gap: 2,
+    height: '100%',
+    position: 'relative',
   },
-  tabIcon: {
-    fontSize: 22,
-    marginBottom: 2,
+  tabIconContainer: {
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
   },
   tabLabel: {
-    fontFamily: fontFamily.exo2.semiBold,
+    fontFamily: fontFamily.inter.bold,
     fontSize: 10,
     letterSpacing: 0.5,
+    includeFontPadding: false,
   },
   activeDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: colors.purple.neon,
-    marginTop: 2,
-    shadowColor: colors.purple.neon,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 4,
-    elevation: 3,
+    position: 'absolute',
+    bottom: 8,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
   },
 });

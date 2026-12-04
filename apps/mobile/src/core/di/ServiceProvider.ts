@@ -33,9 +33,6 @@ import { LevelValidationService } from '../../features/level_engine/application/
 import { type IAchievementService } from '../../features/achievement_engine/domain/services/IAchievementServices';
 import { AchievementService } from '../../features/achievement_engine/application/services/AchievementService';
 
-import { type IReminderService } from '../../features/reminder_engine/domain/services/IReminderServices';
-import { ReminderService } from '../../features/reminder_engine/application/services/ReminderService';
-
 import {
   type IPremiumService,
   type IPremiumValidationService,
@@ -66,7 +63,6 @@ export interface Services {
   levelValidation: ILevelValidationService;
   level: ILevelService;
   achievement: IAchievementService;
-  reminder: IReminderService;
   premiumValidation: IPremiumValidationService;
   premium: IPremiumService;
   missionValidation: IMissionValidationService;
@@ -101,8 +97,6 @@ const levelService = new LevelService(repositories.level, levelValidationService
 
 const achievementService = new AchievementService(repositories.achievement);
 
-const reminderService = new ReminderService(repositories.reminder);
-
 const premiumValidationService = new PremiumValidationService(repositories.premium);
 const premiumService = new PremiumService(repositories.premium);
 const hunterProgressionService = new HunterProgressionService(repositories.level);
@@ -130,7 +124,6 @@ export const services: Services = {
   levelValidation: levelValidationService,
   level: levelService,
   achievement: achievementService,
-  reminder: reminderService,
   premiumValidation: premiumValidationService,
   premium: premiumService,
   missionValidation: missionValidationService,

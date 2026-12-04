@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { authService } from '../services';
+import { useAuthStore } from '@/store/auth.store';
 
 const registerSchema = z
   .object({
@@ -33,42 +34,52 @@ interface UseRegisterReturn {
   submit: (data: RegisterFormData) => Promise<void>;
   isLoading: boolean;
   serverError: string | null;
-  isSuccess: boolean;
 }
 
 export function useRegister(): UseRegisterReturn {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const setSession = useAuthStore((s) => s.setSession);
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode: 'onBlur',
   });
 
-  const submit = useCallback(async (data: RegisterFormData) => {
-    setServerError(null);
-    setIsLoading(true);
-    try {
-      const { error } = await authService.signUp({
-        email: data.email.trim().toLowerCase(),
-        password: data.password,
-      });
+  const submit = useCallback(
+    async (data: RegisterFormData) => {
+      setServerError(null);
+      setIsLoading(true);
+      try {
+        const { data: authData, error } = await authService.signUp({
+          email: data.email.trim().toLowerCase(),
+          password: data.password,
+        });
 
-      if (error) {
-        setServerError(
-          error.message.includes('already registered')
-            ? 'This email is already in use. Try logging in.'
-            : error.message,
-        );
-        return;
+        if (error) {
+          setServerError(
+            error.message.includes('already registered')
+              ? 'This email is already in use. Try logging in.'
+              : error.message,
+          );
+          return;
+        }
+
+        // If Supabase is configured with "Confirm Email" OFF, it returns a session immediately.
+        if (authData?.session) {
+          setSession(authData.session);
+        } else {
+          // Fallback in case Confirm Email is accidentally left on in Supabase
+          setServerError(
+            'Signup successful, but auto-login failed. Please check Supabase email confirmation settings.',
+          );
+        }
+      } finally {
+        setIsLoading(false);
       }
+    },
+    [setSession],
+  );
 
-      setIsSuccess(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  return { form, submit, isLoading, serverError, isSuccess };
+  return { form, submit, isLoading, serverError };
 }

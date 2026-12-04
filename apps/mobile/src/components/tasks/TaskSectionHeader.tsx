@@ -7,7 +7,7 @@
  */
 import React, { memo } from 'react';
 import { Text, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
-import { colors, fontFamily, spacing } from '@theme';
+import { colors, fontFamily, spacing, useTheme } from '@theme';
 
 interface TaskSectionHeaderProps {
   title: string;
@@ -18,7 +18,8 @@ export const TaskSectionHeader = memo(function TaskSectionHeader({
   title,
   style,
 }: TaskSectionHeaderProps) {
-  return <Text style={[styles.label, style]}>{title}</Text>;
+  const { isLight } = useTheme();
+  return <Text style={[styles.label, isLight && { color: '#536174' }, style]}>{title}</Text>;
 });
 
 const styles = StyleSheet.create({
@@ -30,5 +31,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
     marginBottom: spacing.componentSm,
     marginTop: spacing[2],
+    includeFontPadding: false,
   },
 });

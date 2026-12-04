@@ -27,12 +27,10 @@ export type ExtendedDatabase = Omit<Database, 'public'> & {
         Update: Record<string, unknown>;
         Relationships: never[];
       };
-      player_levels: {
+      progression_levels: {
         Row: {
           level: number;
-          title: string;
-          xp_required: number;
-          description: string | null;
+          required_total_xp: number;
         };
         Insert: Record<string, unknown>;
         Update: Record<string, unknown>;
@@ -53,9 +51,22 @@ export type ExtendedDatabase = Omit<Database, 'public'> & {
           xp: number;
           source: string;
           source_id: string | null;
+          description?: string | null;
         };
         Insert: Record<string, unknown>;
         Update: Record<string, unknown>;
+        Relationships: never[];
+      };
+      notification_preferences: {
+        Row: BaseTables['notification_preferences']['Row'] & {
+          dnd_enabled?: boolean | null;
+        };
+        Insert: BaseTables['notification_preferences']['Insert'] & {
+          dnd_enabled?: boolean | null;
+        };
+        Update: BaseTables['notification_preferences']['Update'] & {
+          dnd_enabled?: boolean | null;
+        };
         Relationships: never[];
       };
     };

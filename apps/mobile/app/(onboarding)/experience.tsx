@@ -37,13 +37,13 @@ export default function ExperienceScreen() {
   return (
     <ScreenContainer>
       <View style={styles.container}>
-        <ProgressStepper currentStep={3} totalSteps={6} />
+        <ProgressStepper currentStep={2} totalSteps={5} />
 
         <View style={styles.header}>
-          <Text style={styles.step}>STEP 3 OF 6</Text>
+          <Text style={styles.step}>STEP 3 OF 5</Text>
           <Text style={styles.title}>Fitness Experience</Text>
           <Text style={styles.subtitle}>
-            This sets your initial objective difficulty. It is not your Hunter Level.
+            This sets your initial objective difficulty. It is not your Leveler Level.
           </Text>
         </View>
 
@@ -63,7 +63,9 @@ export default function ExperienceScreen() {
                   isSelected={isSelected}
                   testID={`exp-${level.id}`}
                   title={level.label}
-                  onPress={() => setFitnessExperience(level.id as any)}
+                  onPress={() =>
+                    setFitnessExperience(level.id as 'beginner' | 'intermediate' | 'experienced')
+                  }
                 />
               </Animated.View>
             );
@@ -74,7 +76,7 @@ export default function ExperienceScreen() {
           <Button
             disabled={!canContinue}
             size="lg"
-            onPress={() => router.push('/(onboarding)/logistics')}
+            onPress={() => router.push('/(onboarding)/discover')}
           >
             Continue →
           </Button>

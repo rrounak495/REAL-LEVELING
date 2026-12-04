@@ -11,7 +11,8 @@ import { useForgotPassword } from '@/features/auth/hooks/useForgotPassword';
 import { colors, fontFamily } from '@theme';
 
 export default function ForgotPasswordScreen() {
-  const { form, submit, isLoading, serverError, isSuccess } = useForgotPassword();
+  const { form, submit, isLoading, serverError, isSuccess, cooldown, canResend } =
+    useForgotPassword();
   const {
     handleSubmit,
     watch,
@@ -19,17 +20,41 @@ export default function ForgotPasswordScreen() {
     formState: { errors },
   } = form;
 
+  const currentEmail = watch('email') ?? '';
+
   if (isSuccess) {
     return (
       <ScreenContainer>
         <View style={styles.centerContainer}>
           <Text style={styles.successEmoji}>✉️</Text>
-          <Text style={styles.title}>Reset Link Sent</Text>
+          <Text style={styles.title}>Check Your Email</Text>
+
+          {currentEmail ? (
+            <View style={styles.emailPill}>
+              <Text numberOfLines={1} style={styles.emailText}>
+                {currentEmail}
+              </Text>
+            </View>
+          ) : null}
+
           <Text style={styles.body}>
-            Check your email for a link to reset your password.
+            If an account exists with this email address, we have sent a secure password reset link.
             {'\n\n'}
-            If you don't receive it within a few minutes, check your spam folder.
+            Please tap the link on this device to reset your password. If you don't receive it
+            within a few minutes, check your spam or junk folder.
           </Text>
+
+          <Button
+            disabled={!canResend || isLoading}
+            isLoading={isLoading}
+            size="lg"
+            style={styles.btn}
+            variant="outline"
+            onPress={() => submit(form.getValues())}
+          >
+            {cooldown > 0 ? `Resend Link (${cooldown}s)` : 'Resend Link'}
+          </Button>
+
           <Button
             size="lg"
             style={styles.btn}
@@ -51,7 +76,9 @@ export default function ForgotPasswordScreen() {
         </Button>
 
         <Text style={styles.title}>Reset Password</Text>
-        <Text style={styles.body}>Enter your email and we'll send you a reset link.</Text>
+        <Text style={styles.body}>
+          Enter your registered email address and we'll send you a link to reset your password.
+        </Text>
 
         <GlassCard style={styles.card}>
           {serverError && (
@@ -61,12 +88,14 @@ export default function ForgotPasswordScreen() {
           )}
 
           <AppTextInput
+            autoCapitalize="none"
             errorMessage={errors.email?.message}
+            floatingLabel={false}
             keyboardType="email-address"
             label="Email"
             returnKeyType="done"
             testID="forgot-email-input"
-            value={watch('email') ?? ''}
+            value={currentEmail}
             onChangeText={(t) => setValue('email', t)}
             onSubmitEditing={handleSubmit(submit)}
           />
@@ -74,6 +103,7 @@ export default function ForgotPasswordScreen() {
           <View style={styles.spacing} />
 
           <Button
+            disabled={isLoading}
             isLoading={isLoading}
             size="lg"
             testID="forgot-submit-btn"
@@ -111,13 +141,27 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     textAlign: 'center',
   },
+  emailPill: {
+    backgroundColor: 'rgba(139, 60, 247, 0.15)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(139, 60, 247, 0.3)',
+    maxWidth: '100%',
+  },
+  emailText: {
+    fontFamily: fontFamily.mono.semiBold,
+    fontSize: 14,
+    color: colors.purple[300],
+  },
   body: {
     fontFamily: fontFamily.inter.regular,
     fontSize: 14,
     color: colors.text.secondary,
     lineHeight: 22,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: 8,
   },
   card: {
     marginTop: 0,
@@ -143,6 +187,6 @@ const styles = StyleSheet.create({
   },
   btn: {
     width: '100%',
-    marginTop: 8,
+    marginTop: 4,
   },
 });

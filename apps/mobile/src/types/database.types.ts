@@ -1,6 +1,11 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '14.17';
+  };
   graphql_public: {
     Tables: {
       [_ in never]: never;
@@ -39,6 +44,7 @@ export type Database = {
           name: string;
           requirement_type: string;
           requirement_value: number;
+          title_item_id: string | null;
           xp_reward: number;
         };
         Insert: {
@@ -51,6 +57,7 @@ export type Database = {
           name: string;
           requirement_type: string;
           requirement_value: number;
+          title_item_id?: string | null;
           xp_reward?: number;
         };
         Update: {
@@ -63,6 +70,7 @@ export type Database = {
           name?: string;
           requirement_type?: string;
           requirement_value?: number;
+          title_item_id?: string | null;
           xp_reward?: number;
         };
         Relationships: [
@@ -71,6 +79,13 @@ export type Database = {
             columns: ['badge_id'];
             isOneToOne: false;
             referencedRelation: 'badges';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'achievements_title_item_id_fkey';
+            columns: ['title_item_id'];
+            isOneToOne: false;
+            referencedRelation: 'inventory_items';
             referencedColumns: ['id'];
           },
         ];
@@ -621,6 +636,126 @@ export type Database = {
         };
         Relationships: [];
       };
+      challenge_mission_catalog: {
+        Row: {
+          category: string;
+          category_label: string;
+          coin_reward: number;
+          created_at: string;
+          day_number: number;
+          description: string;
+          id: string;
+          is_checkpoint: boolean;
+          sort_order: number;
+          tier: string;
+          title: string;
+          xp_reward: number;
+        };
+        Insert: {
+          category: string;
+          category_label: string;
+          coin_reward?: number;
+          created_at?: string;
+          day_number: number;
+          description: string;
+          id?: string;
+          is_checkpoint?: boolean;
+          sort_order?: number;
+          tier: string;
+          title: string;
+          xp_reward: number;
+        };
+        Update: {
+          category?: string;
+          category_label?: string;
+          coin_reward?: number;
+          created_at?: string;
+          day_number?: number;
+          description?: string;
+          id?: string;
+          is_checkpoint?: boolean;
+          sort_order?: number;
+          tier?: string;
+          title?: string;
+          xp_reward?: number;
+        };
+        Relationships: [];
+      };
+      currency_ledger: {
+        Row: {
+          amount: number;
+          balance_after: number;
+          created_at: string;
+          currency_type: string;
+          description: string | null;
+          id: string;
+          idempotency_key: string;
+          metadata: Json | null;
+          source: string;
+          source_id: string | null;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          balance_after: number;
+          created_at?: string;
+          currency_type: string;
+          description?: string | null;
+          id?: string;
+          idempotency_key: string;
+          metadata?: Json | null;
+          source: string;
+          source_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          balance_after?: number;
+          created_at?: string;
+          currency_type?: string;
+          description?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          metadata?: Json | null;
+          source?: string;
+          source_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      faqs: {
+        Row: {
+          answer: string;
+          category: string;
+          created_at: string;
+          id: string;
+          is_published: boolean;
+          question: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        Insert: {
+          answer: string;
+          category: string;
+          created_at?: string;
+          id?: string;
+          is_published?: boolean;
+          question: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          answer?: string;
+          category?: string;
+          created_at?: string;
+          id?: string;
+          is_published?: boolean;
+          question?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       feed_posts: {
         Row: {
           comments_count: number;
@@ -777,12 +912,119 @@ export type Database = {
         };
         Relationships: [];
       };
+      legal_acceptances: {
+        Row: {
+          accepted_at: string;
+          document_version: string;
+          id: string;
+          legal_document_id: string;
+          user_id: string;
+        };
+        Insert: {
+          accepted_at?: string;
+          document_version: string;
+          id?: string;
+          legal_document_id: string;
+          user_id: string;
+        };
+        Update: {
+          accepted_at?: string;
+          document_version?: string;
+          id?: string;
+          legal_document_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'legal_acceptances_legal_document_id_fkey';
+            columns: ['legal_document_id'];
+            isOneToOne: false;
+            referencedRelation: 'legal_documents';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      legal_documents: {
+        Row: {
+          content: string | null;
+          created_at: string;
+          document_type: string;
+          effective_at: string;
+          id: string;
+          is_active: boolean;
+          title: string;
+          updated_at: string;
+          version: string;
+        };
+        Insert: {
+          content?: string | null;
+          created_at?: string;
+          document_type: string;
+          effective_at?: string;
+          id?: string;
+          is_active?: boolean;
+          title: string;
+          updated_at?: string;
+          version: string;
+        };
+        Update: {
+          content?: string | null;
+          created_at?: string;
+          document_type?: string;
+          effective_at?: string;
+          id?: string;
+          is_active?: boolean;
+          title?: string;
+          updated_at?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
+      mission_proofs: {
+        Row: {
+          created_at: string;
+          id: string;
+          mission_id: string;
+          proof_text: string | null;
+          proof_type: string;
+          proof_url: string | null;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          mission_id: string;
+          proof_text?: string | null;
+          proof_type: string;
+          proof_url?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          mission_id?: string;
+          proof_text?: string | null;
+          proof_type?: string;
+          proof_url?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'mission_proofs_mission_id_fkey';
+            columns: ['mission_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_missions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notification_preferences: {
         Row: {
           boss_ending: boolean | null;
           boss_enraged: boolean | null;
           daily_briefing: boolean | null;
           daily_chest: boolean | null;
+          dnd_enabled: boolean | null;
           quiet_hours_end: string | null;
           quiet_hours_start: string | null;
           rival_updates: boolean | null;
@@ -796,6 +1038,7 @@ export type Database = {
           boss_enraged?: boolean | null;
           daily_briefing?: boolean | null;
           daily_chest?: boolean | null;
+          dnd_enabled?: boolean | null;
           quiet_hours_end?: string | null;
           quiet_hours_start?: string | null;
           rival_updates?: boolean | null;
@@ -809,6 +1052,7 @@ export type Database = {
           boss_enraged?: boolean | null;
           daily_briefing?: boolean | null;
           daily_chest?: boolean | null;
+          dnd_enabled?: boolean | null;
           quiet_hours_end?: string | null;
           quiet_hours_start?: string | null;
           rival_updates?: boolean | null;
@@ -965,19 +1209,21 @@ export type Database = {
           created_at: string;
           current_weight_kg: number | null;
           display_name: string | null;
+          experience_level: string | null;
           fitness_experience: string;
           fitness_goal: string;
           goal_weight_kg: number | null;
           id: string;
           onboarding_completed_at: string | null;
+          onboarding_status: string | null;
+          premium_status: string | null;
+          primary_goal_category: string | null;
+          selected_goals: string[] | null;
           timezone: string | null;
           training_location: string;
-          onboarding_status: string | null;
-          experience_level: string | null;
-          primary_goal_category: string | null;
-          premium_status: string | null;
           updated_at: string;
           username: string;
+          hide_profile_from_friends: boolean;
         };
         Insert: {
           available_daily_time?: number;
@@ -987,19 +1233,21 @@ export type Database = {
           created_at?: string;
           current_weight_kg?: number | null;
           display_name?: string | null;
+          experience_level?: string | null;
           fitness_experience?: string;
           fitness_goal?: string;
           goal_weight_kg?: number | null;
           id: string;
           onboarding_completed_at?: string | null;
+          onboarding_status?: string | null;
+          premium_status?: string | null;
+          primary_goal_category?: string | null;
+          selected_goals?: string[] | null;
           timezone?: string | null;
           training_location?: string;
-          onboarding_status?: string | null;
-          experience_level?: string | null;
-          primary_goal_category?: string | null;
-          premium_status?: string | null;
           updated_at?: string;
           username: string;
+          hide_profile_from_friends?: boolean;
         };
         Update: {
           available_daily_time?: number;
@@ -1009,19 +1257,36 @@ export type Database = {
           created_at?: string;
           current_weight_kg?: number | null;
           display_name?: string | null;
+          experience_level?: string | null;
           fitness_experience?: string;
           fitness_goal?: string;
           goal_weight_kg?: number | null;
           id?: string;
           onboarding_completed_at?: string | null;
+          onboarding_status?: string | null;
+          premium_status?: string | null;
+          primary_goal_category?: string | null;
+          selected_goals?: string[] | null;
           timezone?: string | null;
           training_location?: string;
-          onboarding_status?: string | null;
-          experience_level?: string | null;
-          primary_goal_category?: string | null;
-          premium_status?: string | null;
           updated_at?: string;
           username?: string;
+          hide_profile_from_friends?: boolean;
+        };
+        Relationships: [];
+      };
+      progression_levels: {
+        Row: {
+          level: number;
+          required_total_xp: number;
+        };
+        Insert: {
+          level: number;
+          required_total_xp: number;
+        };
+        Update: {
+          level?: number;
+          required_total_xp?: number;
         };
         Relationships: [];
       };
@@ -1060,14 +1325,64 @@ export type Database = {
           },
         ];
       };
+      push_tokens: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          platform: string | null;
+          token: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          platform?: string | null;
+          token: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          platform?: string | null;
+          token?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      rank_tiers: {
+        Row: {
+          min_percentile: number;
+          tier_name: string;
+        };
+        Insert: {
+          min_percentile: number;
+          tier_name: string;
+        };
+        Update: {
+          min_percentile?: number;
+          tier_name?: string;
+        };
+        Relationships: [];
+      };
       rewards_history: {
         Row: {
           achievement_id: string | null;
           badge_id: string | null;
           coins: number;
           created_at: string;
+          daily_date: string | null;
+          description: string | null;
           gems: number;
           id: string;
+          metadata: Json | null;
+          occurrence_key: string | null;
+          requested_xp: number | null;
           reward_type: string;
           source: string;
           source_id: string | null;
@@ -1079,8 +1394,13 @@ export type Database = {
           badge_id?: string | null;
           coins?: number;
           created_at?: string;
+          daily_date?: string | null;
+          description?: string | null;
           gems?: number;
           id?: string;
+          metadata?: Json | null;
+          occurrence_key?: string | null;
+          requested_xp?: number | null;
           reward_type: string;
           source: string;
           source_id?: string | null;
@@ -1092,8 +1412,13 @@ export type Database = {
           badge_id?: string | null;
           coins?: number;
           created_at?: string;
+          daily_date?: string | null;
+          description?: string | null;
           gems?: number;
           id?: string;
+          metadata?: Json | null;
+          occurrence_key?: string | null;
+          requested_xp?: number | null;
           reward_type?: string;
           source?: string;
           source_id?: string | null;
@@ -1234,6 +1559,74 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      support_messages: {
+        Row: {
+          created_at: string;
+          id: string;
+          message: string;
+          sender_id: string | null;
+          ticket_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          message: string;
+          sender_id?: string | null;
+          ticket_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          message?: string;
+          sender_id?: string | null;
+          ticket_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'support_messages_ticket_id_fkey';
+            columns: ['ticket_id'];
+            isOneToOne: false;
+            referencedRelation: 'support_tickets';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      support_tickets: {
+        Row: {
+          category: string;
+          closed_at: string | null;
+          created_at: string;
+          id: string;
+          priority: string;
+          status: string;
+          subject: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          category: string;
+          closed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          priority?: string;
+          status?: string;
+          subject: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          category?: string;
+          closed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          priority?: string;
+          status?: string;
+          subject?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
       };
       system_moments_queue: {
         Row: {
@@ -1388,6 +1781,80 @@ export type Database = {
           },
         ];
       };
+      user_blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+          id: string;
+        };
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+          id?: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+          id?: string;
+        };
+        Relationships: [];
+      };
+      user_challenge_state: {
+        Row: {
+          created_at: string;
+          current_cycle: number;
+          current_day: number;
+          current_day_started_at: string;
+          cycle_completed_at: string | null;
+          cycle_started_at: string;
+          day_status: string;
+          last_completed_at: string | null;
+          metadata: Json;
+          tier: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          current_cycle?: number;
+          current_day?: number;
+          current_day_started_at?: string;
+          cycle_completed_at?: string | null;
+          cycle_started_at?: string;
+          day_status?: string;
+          last_completed_at?: string | null;
+          metadata?: Json;
+          tier: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          current_cycle?: number;
+          current_day?: number;
+          current_day_started_at?: string;
+          cycle_completed_at?: string | null;
+          cycle_started_at?: string;
+          day_status?: string;
+          last_completed_at?: string | null;
+          metadata?: Json;
+          tier?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_challenge_state_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_inventory: {
         Row: {
           acquired_at: string;
@@ -1517,6 +1984,85 @@ export type Database = {
           },
         ];
       };
+      user_milestone_rewards: {
+        Row: {
+          claimed_at: string | null;
+          created_at: string;
+          id: string;
+          item_id: string;
+          milestone_level: number;
+          status: string;
+          unlocked_at: string;
+          user_id: string;
+        };
+        Insert: {
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          item_id: string;
+          milestone_level: number;
+          status?: string;
+          unlocked_at?: string;
+          user_id: string;
+        };
+        Update: {
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          item_id?: string;
+          milestone_level?: number;
+          status?: string;
+          unlocked_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_milestone_rewards_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'inventory_items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_mission_completions: {
+        Row: {
+          completed_at: string;
+          created_at: string;
+          id: string;
+          local_date: string;
+          mission_id: string;
+          user_id: string;
+          xp_awarded: number;
+        };
+        Insert: {
+          completed_at?: string;
+          created_at?: string;
+          id?: string;
+          local_date: string;
+          mission_id: string;
+          user_id: string;
+          xp_awarded?: number;
+        };
+        Update: {
+          completed_at?: string;
+          created_at?: string;
+          id?: string;
+          local_date?: string;
+          mission_id?: string;
+          user_id?: string;
+          xp_awarded?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_mission_completions_mission_id_fkey';
+            columns: ['mission_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_missions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_missions: {
         Row: {
           category: string;
@@ -1529,6 +2075,7 @@ export type Database = {
           id: string;
           is_claimed: boolean;
           is_completed: boolean;
+          metadata: Json | null;
           mission_type: string;
           rarity: string;
           required_count: number;
@@ -1548,6 +2095,7 @@ export type Database = {
           id?: string;
           is_claimed?: boolean;
           is_completed?: boolean;
+          metadata?: Json | null;
           mission_type: string;
           rarity: string;
           required_count?: number;
@@ -1567,6 +2115,7 @@ export type Database = {
           id?: string;
           is_claimed?: boolean;
           is_completed?: boolean;
+          metadata?: Json | null;
           mission_type?: string;
           rarity?: string;
           required_count?: number;
@@ -1582,7 +2131,7 @@ export type Database = {
           coins: number;
           created_at: string;
           current_level: number;
-          current_rank: string;
+          diamonds: number;
           gems: number;
           id: string;
           total_xp: number;
@@ -1592,7 +2141,7 @@ export type Database = {
           coins?: number;
           created_at?: string;
           current_level?: number;
-          current_rank?: string;
+          diamonds?: number;
           gems?: number;
           id: string;
           total_xp?: number;
@@ -1602,13 +2151,54 @@ export type Database = {
           coins?: number;
           created_at?: string;
           current_level?: number;
-          current_rank?: string;
+          diamonds?: number;
           gems?: number;
           id?: string;
           total_xp?: number;
           updated_at?: string;
         };
         Relationships: [];
+      };
+      user_reports: {
+        Row: {
+          created_at: string;
+          details: string | null;
+          id: string;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_post_id: string | null;
+          reported_user_id: string | null;
+          reporter_id: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_post_id?: string | null;
+          reported_user_id?: string | null;
+          reporter_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason?: Database['public']['Enums']['report_reason'];
+          reported_post_id?: string | null;
+          reported_user_id?: string | null;
+          reporter_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_reports_reported_post_id_fkey';
+            columns: ['reported_post_id'];
+            isOneToOne: false;
+            referencedRelation: 'feed_posts';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       user_settings: {
         Row: {
@@ -1674,10 +2264,13 @@ export type Database = {
       };
       user_stats: {
         Row: {
+          available_recoveries: number;
           created_at: string;
           current_streak: number;
+          last_activity_date: string | null;
           last_mission_date: string | null;
           longest_streak: number;
+          streak_status: string;
           total_cardio_sessions: number;
           total_coins_earned: number;
           total_gems_earned: number;
@@ -1694,10 +2287,13 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          available_recoveries?: number;
           created_at?: string;
           current_streak?: number;
+          last_activity_date?: string | null;
           last_mission_date?: string | null;
           longest_streak?: number;
+          streak_status?: string;
           total_cardio_sessions?: number;
           total_coins_earned?: number;
           total_gems_earned?: number;
@@ -1714,10 +2310,13 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          available_recoveries?: number;
           created_at?: string;
           current_streak?: number;
+          last_activity_date?: string | null;
           last_mission_date?: string | null;
           longest_streak?: number;
+          streak_status?: string;
           total_cardio_sessions?: number;
           total_coins_earned?: number;
           total_gems_earned?: number;
@@ -1732,185 +2331,237 @@ export type Database = {
           total_xp_earned?: number;
           updated_at?: string;
           user_id?: string;
-        };
-        Relationships: [];
-      };
-      transformation_profiles: {
-        Row: {
-          user_id: string;
-          created_at: string;
-          updated_at: string;
-          start_weight?: number;
-          current_weight?: number;
-          goal_weight?: number;
-        };
-        Insert: {
-          user_id: string;
-          created_at?: string;
-          updated_at?: string;
-          start_weight?: number;
-          current_weight?: number;
-          goal_weight?: number;
-        };
-        Update: {
-          user_id?: string;
-          created_at?: string;
-          updated_at?: string;
-          start_weight?: number;
-          current_weight?: number;
-          goal_weight?: number;
-        };
-        Relationships: [];
-      };
-      body_measurements: {
-        Row: {
-          id: string;
-          user_id: string;
-          date: string;
-          created_at: string;
-          chest?: number | null;
-          arms?: number | null;
-          waist?: number | null;
-          thighs?: number | null;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          date: string;
-          created_at?: string;
-          chest?: number | null;
-          arms?: number | null;
-          waist?: number | null;
-          thighs?: number | null;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          date?: string;
-          created_at?: string;
-          chest?: number | null;
-          arms?: number | null;
-          waist?: number | null;
-          thighs?: number | null;
-        };
-        Relationships: [];
-      };
-      progress_photos: {
-        Row: {
-          id: string;
-          user_id: string;
-          created_at: string;
-          photo_url?: string;
-          front_photo_url?: string;
-          back_photo_url?: string;
-          side_photo_url?: string;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          created_at?: string;
-          photo_url?: string;
-          front_photo_url?: string;
-          back_photo_url?: string;
-          side_photo_url?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          created_at?: string;
-          photo_url?: string;
-          front_photo_url?: string;
-          back_photo_url?: string;
-          side_photo_url?: string;
-        };
-        Relationships: [];
-      };
-      strength_records: {
-        Row: {
-          id: string;
-          user_id: string;
-          date: string;
-          created_at: string;
-          exercise_key: string;
-          value: number;
-          unit: string;
-          is_pr: boolean;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          date: string;
-          created_at?: string;
-          exercise_key: string;
-          value: number;
-          unit: string;
-          is_pr: boolean;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          date?: string;
-          created_at?: string;
-          exercise_key?: string;
-          value?: number;
-          unit?: string;
-          is_pr?: boolean;
-        };
-        Relationships: [];
-      };
-      life_history_stats: {
-        Row: {
-          id: string;
-          user_id: string;
-          created_at: string;
-          total_workout_days: number;
-          journeys_completed: number;
-          bosses_defeated: number;
-          lifetime_xp: number;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          created_at?: string;
-          total_workout_days?: number;
-          journeys_completed?: number;
-          bosses_defeated?: number;
-          lifetime_xp?: number;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          created_at?: string;
-          total_workout_days?: number;
-          journeys_completed?: number;
-          bosses_defeated?: number;
-          lifetime_xp?: number;
         };
         Relationships: [];
       };
     };
     Views: {
-      [_ in never]: never;
+      global_leaderboard: {
+        Row: {
+          avatar_url: string | null;
+          current_level: number | null;
+          position: number | null;
+          rank_code: string | null;
+          rank_name: string | null;
+          total_xp: number | null;
+          updated_at: string | null;
+          user_id: string | null;
+          username: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       add_daily_progress: {
         Args: { p_points: number; p_user_id: string };
         Returns: Json;
       };
+      award_level_and_rank_currencies: {
+        Args: { p_new_level: number; p_old_level: number; p_user_id: string };
+        Returns: Json;
+      };
+      backfill_currency_rewards: {
+        Args: never;
+        Returns: {
+          coins_backfilled: number;
+          diamonds_backfilled: number;
+          users_checked: number;
+        }[];
+      };
+      change_challenge_tier: {
+        Args: { p_new_tier: string; p_user_id: string };
+        Returns: Json;
+      };
       claim_daily_chest: { Args: { p_user_id: string }; Returns: Json };
-      dev_reset_onboarding: { Args: { p_user_id: string }; Returns: undefined };
-      submit_boss_contribution: {
+      claim_milestone_reward: {
+        Args: { p_milestone_level: number };
+        Returns: Json;
+      };
+      claim_rank_reward: {
+        Args: { p_rank_code: string; p_user_id: string };
+        Returns: Json;
+      };
+      close_support_ticket: { Args: { p_ticket_id: string }; Returns: Json };
+      complete_mission: {
         Args: {
-          p_activity_type: string;
-          p_amount: number;
-          p_boss_id: string;
-          p_damage_dealt: number;
-          p_idempotency_key: string;
-          p_objective_id: string;
-          p_status: string;
+          p_mission_id: string;
+          p_proof_text?: string;
+          p_proof_type?: string;
+          p_proof_url?: string;
           p_user_id: string;
         };
         Returns: Json;
+      };
+      complete_onboarding:
+        | {
+            Args: {
+              p_available_daily_time: number;
+              p_display_name: string;
+              p_fitness_experience: string;
+              p_fitness_goal: string;
+              p_gender: string;
+              p_skill_ids: string[];
+              p_training_location: string;
+              p_username: string;
+            };
+            Returns: Json;
+          }
+        | {
+            Args: {
+              p_available_daily_time: number;
+              p_display_name: string;
+              p_fitness_experience: string;
+              p_fitness_goal: string;
+              p_gender: string;
+              p_selected_goals?: string[];
+              p_skill_ids: string[];
+              p_training_location: string;
+              p_username: string;
+            };
+            Returns: Json;
+          };
+      complete_task_for_date: {
+        Args: { p_local_date?: string; p_task_id: string };
+        Returns: Json;
+      };
+      create_support_ticket: {
+        Args: {
+          p_category: string;
+          p_message: string;
+          p_priority: string;
+          p_subject: string;
+        };
+        Returns: Json;
+      };
+      dev_reset_onboarding: { Args: { p_user_id: string }; Returns: undefined };
+      equip_item: {
+        Args: { p_item_id: string; p_slot: string; p_user_id: string };
+        Returns: undefined;
+      };
+      evaluate_achievements: {
+        Args: { p_user_id: string };
+        Returns: {
+          badge_id: string;
+          coin_reward: number;
+          created_at: string;
+          description: string;
+          gem_reward: number;
+          id: string;
+          name: string;
+          requirement_type: string;
+          requirement_value: number;
+          title_item_id: string;
+          xp_reward: number;
+        }[];
+      };
+      evaluate_level_milestones: {
+        Args: { p_user_id: string };
+        Returns: {
+          claimed_at: string;
+          item_category: string;
+          item_description: string;
+          item_id: string;
+          item_name: string;
+          milestone_level: number;
+          status: string;
+          unlocked_at: string;
+        }[];
+      };
+      forfeit_streak_recovery: { Args: { p_user_id: string }; Returns: Json };
+      generate_daily_missions: {
+        Args: { p_experience_level?: string; p_user_id: string };
+        Returns: Json;
+      };
+      get_blocked_users: { Args: { p_user_id: string }; Returns: string[] };
+      get_or_create_user_challenge_state: {
+        Args: { p_desired_tier?: string; p_user_id: string };
+        Returns: Json;
+      };
+      get_user_global_rank: { Args: { p_user_id: string }; Returns: Json };
+      grant_inventory_item: {
+        Args: { p_item_id: string; p_user_id: string };
+        Returns: undefined;
+      };
+      grant_xp: {
+        Args: {
+          p_amount: number;
+          p_coins?: number;
+          p_description?: string;
+          p_gems?: number;
+          p_occurrence_key?: string;
+          p_reward_type?: string;
+          p_source?: string;
+          p_source_id?: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      mark_guide_completed: { Args: { p_guide_id: string }; Returns: undefined };
+      purchase_shop_item: {
+        Args: { p_item_id: string; p_user_id: string };
+        Returns: Json;
+      };
+      reconcile_currency_rewards: {
+        Args: never;
+        Returns: {
+          coins_adjusted: number;
+          new_coins: number;
+          old_coins: number;
+          status: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      reconcile_formula_coin_balances: {
+        Args: never;
+        Returns: {
+          adjustment_amount: number;
+          current_level: number;
+          final_coins: number;
+          level_coins_total: number;
+          old_coins: number;
+          rank_coins_total: number;
+          status: string;
+          target_coins: number;
+          unlocked_ranks: string[];
+          user_id: string;
+          username: string;
+        }[];
+      };
+      record_daily_activity: { Args: { p_user_id: string }; Returns: Json };
+      recover_streak: { Args: { p_user_id: string }; Returns: Json };
+      spend_currency: {
+        Args: {
+          p_amount: number;
+          p_currency: string;
+          p_reason: string;
+          p_reference_id?: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      submit_boss_contribution: {
+        Args: {
+          p_amount: number;
+          p_boss_id: string;
+          p_idempotency_key: string;
+          p_objective_id: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      test_ping: { Args: never; Returns: string };
+      unequip_item: {
+        Args: { p_slot: string; p_user_id: string };
+        Returns: undefined;
+      };
+      update_mission_metadata: {
+        Args: {
+          p_current_progress?: number;
+          p_metadata: Json;
+          p_mission_id: string;
+        };
+        Returns: undefined;
       };
     };
     Enums: {
@@ -1921,9 +2572,16 @@ export type Database = {
         | 'new_follower'
         | 'post_like'
         | 'post_comment'
-        | 'comment_reply';
+        | 'comment_reply'
+        | 'achievement'
+        | 'level_up'
+        | 'mission_complete'
+        | 'reward'
+        | 'boss_event'
+        | 'system';
       post_type: 'standard_post' | 'level_up' | 'workout' | 'boss' | 'achievement';
       reaction_type: 'fire' | 'power' | 'respect' | 'lightning' | 'heart';
+      report_reason: 'spam' | 'inappropriate' | 'harassment' | 'other';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -2056,9 +2714,16 @@ export const Constants = {
         'post_like',
         'post_comment',
         'comment_reply',
+        'achievement',
+        'level_up',
+        'mission_complete',
+        'reward',
+        'boss_event',
+        'system',
       ],
       post_type: ['standard_post', 'level_up', 'workout', 'boss', 'achievement'],
       reaction_type: ['fire', 'power', 'respect', 'lightning', 'heart'],
+      report_reason: ['spam', 'inappropriate', 'harassment', 'other'],
     },
   },
 } as const;

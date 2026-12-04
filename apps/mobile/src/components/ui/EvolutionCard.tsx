@@ -15,7 +15,7 @@ const EVOLUTION_STAGES = [
   { level: 25, name: 'Elite' },
   { level: 50, name: 'Commander' },
   { level: 75, name: 'Champion' },
-  { level: 100, name: 'Monarch' },
+  { level: 100, name: 'Sovereign' },
 ];
 
 interface EvolutionCardProps {
@@ -34,6 +34,7 @@ export function EvolutionCard({ currentLevel = 1, stageName }: EvolutionCardProp
   // Progress within current stage bracket
   const prevLevel = currentEvolution.level;
   const nextLevel = nextEvolution?.level ?? 100;
+  // eslint-disable-next-line unused-imports/no-unused-vars
   const stageProgress = Math.min((currentLevel - prevLevel) / (nextLevel - prevLevel), 1);
 
   return (

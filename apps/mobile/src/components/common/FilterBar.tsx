@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, TextInput, StyleSheet, Text } from 'react-native';
 import { colors } from '@/theme/colors';
-// import { Search, Filter } from 'lucide-react-native'; // Native SVG crash
 
 interface FilterBarProps {
   searchQuery: string;

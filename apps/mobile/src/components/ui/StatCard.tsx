@@ -3,10 +3,11 @@
  *
  * Reusable stat display card for dashboards and profiles.
  * Shows an icon, value, and label in a glassmorphism card.
+ * Dynamic theme adaptation for Dark and Light modes.
  */
 import { StyleSheet, Text, type ViewStyle, type StyleProp } from 'react-native';
 import { GlassCard } from './GlassCard';
-import { colors, fontFamily } from '@theme';
+import { useTheme, fontFamily } from '@theme';
 
 interface StatCardProps {
   icon: string;
@@ -22,9 +23,12 @@ export function StatCard({
   value,
   label,
   style,
-  valueColor = colors.text.primary,
+  valueColor,
   compact = false,
 }: StatCardProps) {
+  const { colors } = useTheme();
+  const resolvedValueColor = valueColor ?? colors.text.primary;
+
   return (
     <GlassCard
       padding={compact ? 10 : 14}
@@ -33,11 +37,13 @@ export function StatCard({
       <Text style={[styles.icon, compact && styles.iconCompact]}>{icon}</Text>
       <Text
         numberOfLines={1}
-        style={[styles.value, compact && styles.valueCompact, { color: valueColor }]}
+        style={[styles.value, compact && styles.valueCompact, { color: resolvedValueColor }]}
       >
         {value}
       </Text>
-      <Text style={[styles.label, compact && styles.labelCompact]}>{label}</Text>
+      <Text style={[styles.label, compact && styles.labelCompact, { color: colors.text.muted }]}>
+        {label}
+      </Text>
     </GlassCard>
   );
 }
@@ -62,21 +68,25 @@ const styles = StyleSheet.create({
   value: {
     fontFamily: fontFamily.mono.semiBold,
     fontSize: 18,
-    color: colors.text.primary,
+    lineHeight: 22,
+    includeFontPadding: false,
   },
   valueCompact: {
     fontSize: 15,
+    lineHeight: 18,
   },
   label: {
     fontFamily: fontFamily.inter.semiBold,
     fontSize: 9,
-    color: colors.text.muted,
+    lineHeight: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginTop: 2,
+    includeFontPadding: false,
   },
   labelCompact: {
     fontSize: 8,
+    lineHeight: 11,
     letterSpacing: 1,
   },
 });

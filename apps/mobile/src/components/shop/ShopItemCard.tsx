@@ -8,7 +8,6 @@ import Animated, {
   withTiming,
   FadeInUp,
 } from 'react-native-reanimated';
-// import { Lock } from 'lucide-react-native'; // Native SVG crash
 import { RarityBadge } from '../common/RarityBadge';
 
 interface ShopItemCardProps {

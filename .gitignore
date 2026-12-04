@@ -23,12 +23,21 @@ web-build/
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*
+!**/.env.example
 *.env
+supabase/functions/.env
+supabase/functions/.env.*
+!supabase/functions/.env.example
+
 
 # ───────────────────────────────────────────────────────
 # Secrets & keys
 # ───────────────────────────────────────────────────────
 google-services-key.json
+credentials/
+credentials.json
+signing.properties
 *.keystore
 *.jks
 *.p12
@@ -39,6 +48,7 @@ GoogleService-Info.plist
 # ───────────────────────────────────────────────────────
 # Native build artifacts
 # ───────────────────────────────────────────────────────
+builds/
 *.ipa
 *.apk
 *.aab
@@ -78,3 +88,11 @@ apps - Copy/
 .github - Copy/
 .husky - Copy/
 * - Copy*
+
+
+# ───────────────────────────────────────────────────────
+# Test bundles & scratch scripts (SEC-10)
+# ───────────────────────────────────────────────────────
+test_bundle.js
+test-auth.js
+test-*.js

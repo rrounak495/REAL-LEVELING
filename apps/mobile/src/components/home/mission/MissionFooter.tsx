@@ -1,16 +1,18 @@
 import React, { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTheme } from '@theme';
 
 interface MissionFooterProps {
   summary?: string | undefined;
 }
 
 export const MissionFooter = memo(function MissionFooter({ summary }: MissionFooterProps) {
+  const { isLight } = useTheme();
   if (!summary) return null;
 
   return (
-    <View style={styles.container}>
-      <Text numberOfLines={2} style={styles.text}>
+    <View style={[styles.container, isLight && { borderTopColor: '#E2E6EF' }]}>
+      <Text numberOfLines={2} style={[styles.text, isLight && { color: '#536174' }]}>
         {summary}
       </Text>
     </View>

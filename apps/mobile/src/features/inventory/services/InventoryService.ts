@@ -28,6 +28,7 @@ export class InventoryService {
   }
 
   // Dev helpers
+  // eslint-disable-next-line unused-imports/no-unused-vars
   async resetInventory(userId: string): Promise<Result<void>> {
     // Implementation for resetting dev inventory
     return { success: true, data: undefined };

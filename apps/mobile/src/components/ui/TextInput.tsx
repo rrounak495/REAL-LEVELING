@@ -2,22 +2,7 @@
  * src/components/ui/TextInput.tsx
  *
  * Animated floating-label text input following the approved design system.
- *
- * Behavior:
- *  - Label starts in the placeholder position (centered in field)
- *  - On focus OR when value is non-empty, label floats up with spring animation
- *  - Border color: muted (default) → purple (focus) → danger (error)
- *  - Shows error message below the field when errorMessage is set
- *  - Password variant toggles visibility with an eye icon
- *
- * Usage:
- *   <AppTextInput
- *     label="Email"
- *     value={email}
- *     onChangeText={setEmail}
- *     keyboardType="email-address"
- *     errorMessage={errors.email?.message}
- *   />
+ * Dynamic Theme adaptation for Dark and Light modes.
  */
 import { useRef, useState, useEffect } from 'react';
 import {
@@ -36,7 +21,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, fontFamily, motionDuration, radius } from '@theme';
+import { useTheme, fontFamily, motionDuration, radius } from '@theme';
 
 interface AppTextInputProps extends Pick<
   TextInputProps,
@@ -47,6 +32,8 @@ interface AppTextInputProps extends Pick<
   keyboardType?: KeyboardTypeOptions;
   isPassword?: boolean;
   testID?: string;
+  floatingLabel?: boolean;
+  placeholder?: string;
 }
 
 export function AppTextInput({
@@ -61,23 +48,28 @@ export function AppTextInput({
   returnKeyType,
   onSubmitEditing,
   testID,
+  floatingLabel = true,
+  placeholder,
 }: AppTextInputProps) {
+  const { colors, isLight } = useTheme();
   const inputRef = useRef<TextInput>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // 0 = label at center, 1 = label floated up
-  const floatProgress = useSharedValue(value && value.length > 0 ? 1 : 0);
+  const floatProgress = useSharedValue(floatingLabel && value && value.length > 0 ? 1 : 0);
 
   const handleFocus = () => {
     setIsFocused(true);
-    // eslint-disable-next-line react-hooks/immutability
-    floatProgress.value = withTiming(1, { duration: motionDuration.quick });
+    if (floatingLabel) {
+      // eslint-disable-next-line react-hooks/immutability
+      floatProgress.value = withTiming(1, { duration: motionDuration.quick });
+    }
   };
 
   const handleBlur = () => {
     setIsFocused(false);
-    if (!value || value.length === 0) {
+    if (floatingLabel && (!value || value.length === 0)) {
       // eslint-disable-next-line react-hooks/immutability
       floatProgress.value = withTiming(0, { duration: motionDuration.quick });
     }
@@ -103,30 +95,56 @@ export function AppTextInput({
     ? colors.semantic.danger
     : isFocused
       ? colors.purple[500]
-      : 'rgba(139, 60, 247, 0.2)';
+      : isLight
+        ? colors.border.subtle
+        : 'rgba(139, 60, 247, 0.2)';
 
   return (
     <View style={styles.wrapper}>
       <Pressable
-        style={[styles.container, { borderColor }]}
+        style={[
+          styles.container,
+          !floatingLabel && styles.containerStandard,
+          {
+            backgroundColor: colors.bg.surface,
+            borderColor,
+          },
+        ]}
         onPress={() => inputRef.current?.focus()}
       >
         {/* Floating label */}
-        <Animated.Text style={[styles.label, labelAnimatedStyle, hasError && styles.labelError]}>
-          {label}
-        </Animated.Text>
+        {floatingLabel && (
+          <Animated.Text
+            style={[
+              styles.label,
+              { color: isLight ? colors.text.secondary : colors.text.muted },
+              labelAnimatedStyle,
+              hasError && styles.labelError,
+            ]}
+          >
+            {label}
+          </Animated.Text>
+        )}
 
         <TextInput
           ref={inputRef}
           autoCapitalize={autoCapitalize}
           autoCorrect={autoCorrect}
-          cursorColor={colors.purple[400]}
+          cursorColor={isLight ? colors.purple[600] : colors.purple[400]}
           keyboardType={keyboardType}
-          placeholderTextColor="transparent"
+          placeholder={floatingLabel ? undefined : (placeholder ?? label)}
+          placeholderTextColor={
+            floatingLabel ? 'transparent' : isLight ? colors.text.muted : colors.text.muted
+          }
           returnKeyType={returnKeyType}
           secureTextEntry={isPassword && !showPassword}
-          selectionColor={colors.purple[400]}
-          style={styles.input}
+          selectionColor={isLight ? colors.purple[600] : colors.purple[400]}
+          style={[
+            styles.input,
+            { color: colors.text.primary },
+            !floatingLabel && styles.inputStandard,
+            isPassword && styles.inputWithEye,
+          ]}
           testID={testID}
           value={value}
           onBlur={handleBlur}
@@ -166,28 +184,36 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: radius.lg,
     borderWidth: 1.5,
-    backgroundColor: colors.bg.surface,
     paddingHorizontal: 16,
     paddingTop: 20,
     justifyContent: 'center',
   },
+  containerStandard: {
+    paddingTop: 0,
+  },
   label: {
     position: 'absolute',
     left: 16,
-    color: colors.text.muted,
     fontFamily: fontFamily.inter.regular,
     fontSize: 14,
     transformOrigin: 'left center',
   },
   labelError: {
-    color: colors.semantic.danger,
+    color: '#EF4444',
   },
   input: {
-    color: colors.text.primary,
     fontFamily: fontFamily.inter.regular,
     fontSize: 15,
     paddingTop: 0,
     paddingBottom: 0,
+  },
+  inputStandard: {
+    height: '100%',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+  },
+  inputWithEye: {
+    paddingRight: 36,
   },
   eyeButton: {
     position: 'absolute',
@@ -200,7 +226,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   errorText: {
-    color: colors.semantic.danger,
+    color: '#EF4444',
     fontFamily: fontFamily.inter.regular,
     fontSize: 12,
     marginTop: 4,

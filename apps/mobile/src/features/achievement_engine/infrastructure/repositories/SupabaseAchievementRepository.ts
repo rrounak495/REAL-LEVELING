@@ -87,17 +87,30 @@ export class SupabaseAchievementRepository implements IAchievementRepository {
     }
   }
 
-  async saveUserAchievement(userAchievement: UserAchievement): Promise<void> {
+  async evaluateAchievements(userId: string): Promise<AchievementEntity[]> {
     try {
-      const { error } = await this.supabase.from('user_achievements').upsert({
-        user_id: userAchievement.userId,
-        achievement_id: userAchievement.achievementId,
-        unlocked_at: userAchievement.unlockedAt || new Date().toISOString(),
+      // @ts-ignore - RPC not yet in generated types
+      const { data, error } = await this.supabase.rpc('evaluate_achievements' as any, {
+        p_user_id: userId,
       });
 
       if (error) throw error;
+      return (data || []).map((row: any) => ({
+        id: row.id,
+        type: 'BADGE',
+        title: row.name,
+        description: row.description || '',
+        isSecret: false,
+        xpReward: row.xp_reward,
+        unlockRules: [
+          {
+            metricType: row.requirement_type,
+            targetValue: row.requirement_value,
+          },
+        ],
+      }));
     } catch (error) {
-      throw mapError(error, 'Failed to save user achievement');
+      throw mapError(error, 'Failed to evaluate achievements');
     }
   }
 }

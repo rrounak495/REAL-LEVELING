@@ -7,7 +7,8 @@
  * re-render when their specific slice changes — not on every auth event.
  *
  * PERSISTENCE STRATEGY:
- * Only `session` and `user` are persisted to MMKV.
+ * Only `isOnboarded` is persisted to AsyncStorage via `mmkvZustandStorage`;
+ * `session` and `user` are stored in SecureStore via Supabase Auth.
  * `isLoading` and `isInitialized` are always derived fresh on app start.
  * This prevents stale loading states from persisting across restarts.
  *
@@ -27,6 +28,12 @@ import { immer } from 'zustand/middleware/immer';
 import type { Session, User } from '@supabase/supabase-js';
 import { authService } from '@/features/auth/services';
 import { mmkvZustandStorage } from '@lib/storage';
+import { performSignOutCleanup } from '@lib/auth-cleanup';
+import {
+  applyCustomUsernameToAuthMetadata,
+  preserveCustomUsernameOnSessionUser,
+} from '@/features/profile/utils/profileIdentity';
+import { useProfileIdentityStore } from '@/store/profileIdentity.store';
 
 // ── State Shape ───────────────────────────────────────────────────────────
 interface AuthState {
@@ -45,6 +52,24 @@ interface AuthState {
    * NOT persisted — always starts false on app launch.
    */
   isInitialized: boolean;
+  /**
+   * Authoritative flag indicating onboarding completion (from profiles.onboarding_status
+   * or auth user_metadata). Persisted to MMKV for fast app launches.
+   */
+  isOnboarded: boolean;
+  /**
+   * True when a password recovery session is active.
+   * Prevents auth layout guards from redirecting the user to tabs/onboarding
+   * until password reset is completed or cancelled.
+   * NOT persisted.
+   */
+  isPasswordRecovery: boolean;
+  /**
+   * Cached incoming deep link URL for password recovery.
+   * Transferred from root layout to reset-password screen during deep link routing.
+   * NOT persisted.
+   */
+  recoveryUrl: string | null;
 }
 
 // ── Actions Shape ─────────────────────────────────────────────────────────
@@ -52,7 +77,11 @@ interface AuthActions {
   setSession: (session: Session | null) => void;
   setLoading: (loading: boolean) => void;
   setInitialized: (initialized: boolean) => void;
-  signOut: () => void;
+  setIsOnboarded: (isOnboarded: boolean) => void;
+  setIsPasswordRecovery: (isRecovering: boolean) => void;
+  setRecoveryUrl: (url: string | null) => void;
+  syncProfileMetadata: (userId: string, username: string, displayName?: string | null) => void;
+  signOut: () => Promise<void>;
 }
 
 type AuthStore = AuthState & AuthActions;
@@ -66,12 +95,24 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       isLoading: false,
       isInitialized: false,
+      isOnboarded: false,
+      isPasswordRecovery: false,
+      recoveryUrl: null,
 
       // ── Actions ─────────────────────────────────────────────────────
       setSession: (session) => {
+        const cachedIdentity = useProfileIdentityStore.getState().identity;
+        const safeUser = session?.user
+          ? (preserveCustomUsernameOnSessionUser(session.user, cachedIdentity) ?? session.user)
+          : null;
+        const safeSession = session && safeUser ? { ...session, user: safeUser } : session;
+
         set((state) => {
-          state.session = session;
-          state.user = session?.user ?? null;
+          state.session = safeSession;
+          state.user = safeUser;
+          if (safeUser?.user_metadata?.['onboarding_completed'] === true) {
+            state.isOnboarded = true;
+          }
         });
       },
 
@@ -87,26 +128,90 @@ export const useAuthStore = create<AuthStore>()(
         });
       },
 
-      signOut: async () => {
-        await authService.signOut();
+      setIsOnboarded: (isOnboarded) => {
         set((state) => {
-          state.session = null;
-          state.user = null;
-          state.isLoading = false;
+          state.isOnboarded = isOnboarded;
         });
+      },
+
+      setIsPasswordRecovery: (isPasswordRecovery) => {
+        set((state) => {
+          state.isPasswordRecovery = isPasswordRecovery;
+        });
+      },
+
+      setRecoveryUrl: (recoveryUrl) => {
+        set((state) => {
+          state.recoveryUrl = recoveryUrl;
+        });
+      },
+
+      syncProfileMetadata: (userId, username, displayName) => {
+        if (!userId || !username.trim()) return;
+        set((state) => {
+          if (state.user && state.user.id === userId) {
+            state.user = {
+              ...state.user,
+              user_metadata: applyCustomUsernameToAuthMetadata(
+                state.user.user_metadata,
+                username,
+                displayName,
+              ),
+            };
+          }
+          if (state.session?.user && state.session.user.id === userId) {
+            state.session = {
+              ...state.session,
+              user: {
+                ...state.session.user,
+                user_metadata: applyCustomUsernameToAuthMetadata(
+                  state.session.user.user_metadata,
+                  username,
+                  displayName,
+                ),
+              },
+            };
+          }
+        });
+      },
+
+      signOut: async () => {
+        try {
+          await authService.signOut();
+        } finally {
+          await performSignOutCleanup();
+          set((state) => {
+            state.session = null;
+            state.user = null;
+            state.isLoading = false;
+            state.isOnboarded = false;
+            state.isPasswordRecovery = false;
+            state.recoveryUrl = null;
+          });
+        }
       },
     })),
     {
       name: 'auth-store',
       storage: createJSONStorage(() => mmkvZustandStorage),
-      // Only persist the session — not transient loading/init state
+      // Persist only non-sensitive launch routing flag; session/JWTs stay exclusively in SecureStore
       partialize: (state) => ({
-        session: state.session,
-        user: state.user,
+        isOnboarded: state.isOnboarded,
       }),
     },
   ),
 );
+
+// Ensure AsyncStorage hydration of profileIdentityStore patches any active session
+// acquired before hydration finished so Google metadata cannot briefly shadow custom usernames.
+useProfileIdentityStore.persist?.onFinishHydration?.((hydrated) => {
+  const cached = hydrated?.identity ?? null;
+  if (!cached?.userId || !cached.hasCustomUsername || !cached.username) return;
+  const activeSession = useAuthStore.getState().session;
+  if (activeSession?.user?.id === cached.userId) {
+    useAuthStore.getState().setSession(activeSession);
+  }
+});
 
 // ── Selectors ─────────────────────────────────────────────────────────────
 // Pre-built selectors for common access patterns.
@@ -114,3 +219,5 @@ export const useAuthStore = create<AuthStore>()(
 export const selectIsAuthenticated = (state: AuthStore): boolean => state.session !== null;
 export const selectUserId = (state: AuthStore): string | undefined => state.user?.id;
 export const selectUserEmail = (state: AuthStore): string | undefined => state.user?.email;
+export const selectIsOnboarded = (state: AuthStore): boolean =>
+  state.isOnboarded || state.user?.user_metadata?.['onboarding_completed'] === true;

@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable react-hooks/exhaustive-deps */
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { type Rarity } from '@/types/inventory.types';
